@@ -1,151 +1,132 @@
-//
-//
-//
-// import 'package:flutter/services.dart';
-//
-// import '../app_export.dart';
-//
-// class CustomTextFormField extends StatelessWidget {
-//   CustomTextFormField({
-//     Key? key,
-//     this.alignment,
-//     this.width,
-//     this.controller,
-//     this.focusNode,
-//     this.autofocus = true,
-//     this.textStyle,
-//     this.obscureText = false,
-//     this.textInputAction = TextInputAction.next,
-//     this.textInputType = TextInputType.text,
-//     this.maxLines,
-//     this.hintText,
-//     this.hintStyle,
-//     this.prefix,
-//     this.prefixConstraints,
-//     this.suffix,
-//     this.suffixConstraints,
-//     this.contentPadding,
-//     this.borderDecoration,
-//     this.fillColor,
-//     this.filled = true,
-//     this.validator,
-//     this.maxLength,
-//     this.inputFormatters,
-//   }) : super(
-//           key: key,
-//         );
-//
-//   final Alignment? alignment;
-//
-//   final double? width;
-//
-//   final TextEditingController? controller;
-//
-//   final FocusNode? focusNode;
-//
-//   final bool? autofocus;
-//
-//   final TextStyle? textStyle;
-//
-//   final bool? obscureText;
-//
-//   final TextInputAction? textInputAction;
-//
-//   final TextInputType? textInputType;
-//
-//   final int? maxLines;
-//   final int? maxLength;
-//
-//   final String? hintText;
-//
-//   final TextStyle? hintStyle;
-//
-//   final Widget? prefix;
-//
-//   final BoxConstraints? prefixConstraints;
-//
-//   final Widget? suffix;
-//
-//   final BoxConstraints? suffixConstraints;
-//
-//   final EdgeInsets? contentPadding;
-//
-//   final InputBorder? borderDecoration;
-//
-//   final Color? fillColor;
-//
-//   final bool? filled;
-//
-//   final FormFieldValidator<String>? validator;
-//   final List<TextInputFormatter>? inputFormatters;
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return alignment != null
-//         ? Align(
-//             alignment: alignment ?? Alignment.center,
-//             child: textFormFieldWidget,
-//           )
-//         : textFormFieldWidget;
-//   }
-//
-//   Widget get textFormFieldWidget => SizedBox(
-//         width: width ?? double.maxFinite,
-//         child: TextFormField(
-//           controller: controller,
-//           focusNode: focusNode ?? FocusNode(),
-//           autofocus: autofocus!,
-//           style: textStyle ?? CustomTextStyles.normalTextStyle,
-//           obscureText: obscureText!,
-//           textInputAction: textInputAction,
-//           keyboardType: textInputType,
-//           maxLines: maxLines ?? 1,
-//           decoration: decoration,
-//           validator: validator,
-//           maxLength: maxLength ?? 50,
-//           cursorColor: primaryColor,
-//           inputFormatters: inputFormatters ?? [],
-//         ),
-//       );
-//   InputDecoration get decoration => InputDecoration(
-//         hintText: hintText ?? "",
-//         hintStyle: hintStyle ?? CustomTextStyles.normalTextStyle,
-//         prefixIcon: prefix,
-//         prefixIconConstraints: prefixConstraints,
-//         suffixIcon: suffix,
-//         suffixIconConstraints: suffixConstraints,
-//         isDense: true,
-//         counterText: "",
-//         contentPadding: contentPadding ??
-//             EdgeInsets.symmetric(
-//               horizontal: 12.h,
-//               vertical: 23.v,
-//             ),
-//         fillColor: fillColor ?? whiteColor,
-//         filled: filled,
-//         border: borderDecoration ??
-//             OutlineInputBorder(
-//               borderRadius: BorderRadius.circular(8.h),
-//               borderSide: const BorderSide(
-//                 color: gray300,
-//                 width: 1,
-//               ),
-//             ),
-//         enabledBorder: borderDecoration ??
-//             OutlineInputBorder(
-//               borderRadius: BorderRadius.circular(8.h),
-//               borderSide: const BorderSide(
-//                 color: gray300,
-//                 width: 1,
-//               ),
-//             ),
-//         focusedBorder: borderDecoration ??
-//             OutlineInputBorder(
-//               borderRadius: BorderRadius.circular(8.h),
-//               borderSide: const BorderSide(
-//                 color: gray30001,
-//                 width: 1,
-//               ),
-//             ),
-//       );
-// }
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../app_export.dart'; // Replace this with actual imports if needed
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+class CustomTextFormField extends StatelessWidget {
+  const CustomTextFormField({
+    Key? key,
+    this.alignment,
+    this.width,
+    this.height,
+    this.controller,
+    this.focusNode,
+    this.autofocus = true,
+    this.textStyle,
+    this.obscureText = false,
+    this.textInputAction = TextInputAction.next,
+    this.textInputType = TextInputType.text,
+    this.maxLines = 1,
+    this.hintText,
+    this.labelText,
+    this.hintStyle,
+    this.labelStyle,
+    this.prefix,
+    this.prefixConstraints,
+    this.suffix,
+    this.suffixConstraints,
+    this.contentPadding,
+    this.borderDecoration,
+    this.fillColor,
+    this.filled = true,
+    this.readOnly = false,
+    this.validator,
+    this.maxLength = 50,
+    this.inputFormatters,
+    this.cursorColor,
+  }) : super(key: key);
+
+  final Alignment? alignment;
+  final double? width;
+  final double? height;
+  final TextEditingController? controller;
+  final FocusNode? focusNode;
+  final bool autofocus;
+  final TextStyle? textStyle;
+  final bool obscureText;
+  final TextInputAction textInputAction;
+  final TextInputType textInputType;
+  final int maxLines;
+  final int maxLength;
+  final String? hintText;
+  final String? labelText;
+  final TextStyle? hintStyle;
+  final TextStyle? labelStyle;
+  final Widget? prefix;
+  final BoxConstraints? prefixConstraints;
+  final Widget? suffix;
+  final BoxConstraints? suffixConstraints;
+  final EdgeInsets? contentPadding;
+  final InputBorder? borderDecoration;
+  final Color? fillColor;
+  final bool filled;
+  final bool readOnly;
+  final FormFieldValidator<String>? validator;
+  final List<TextInputFormatter>? inputFormatters;
+  final Color? cursorColor;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget textField = SizedBox(
+      width: width ?? double.infinity,
+      height: height,
+      child: TextFormField(
+        controller: controller,
+        focusNode: focusNode,
+        cursorColor: cursorColor ?? Colors.black, // ✅ Fixed herecursorColor: cursorColor ?? Colors.black, // ✅ Fixed here
+        autofocus: autofocus,
+        obscureText: obscureText,
+        textInputAction: textInputAction,
+        keyboardType: textInputType,
+        maxLines: obscureText ? 1 : maxLines,
+        maxLength: maxLength,
+        style: textStyle,
+        decoration: _buildDecoration(),
+        validator: validator,
+        readOnly: readOnly,
+        inputFormatters: inputFormatters,
+      ),
+    );
+
+    return alignment != null
+        ? Align(alignment: alignment!, child: textField)
+        : textField;
+  }
+
+  InputDecoration _buildDecoration() {
+    return InputDecoration(
+      labelText: labelText,
+      labelStyle: labelText != null ? labelStyle : null,
+      hintText: hintText,
+      hintStyle: hintStyle,
+      prefixIcon: prefix,
+      prefixIconConstraints: prefixConstraints,
+      suffixIcon: suffix,
+      suffixIconConstraints: suffixConstraints,
+      counterText: '',
+      contentPadding: contentPadding ??
+          (height != null
+              ? const EdgeInsets.symmetric(horizontal: 12, vertical: 0)
+              : const EdgeInsets.symmetric(horizontal: 12, vertical: 16)),
+      fillColor: fillColor ?? Colors.white,
+      filled: filled,
+      border: borderDecoration ?? _defaultBorder(),
+      enabledBorder: borderDecoration ?? _defaultBorder(),
+      focusedBorder: borderDecoration ?? _defaultBorder(),
+    );
+  }
+
+  OutlineInputBorder _defaultBorder() {
+    return OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(
+        color: Colors.grey,
+        width: 1,
+      ),
+    );
+  }
+}
+

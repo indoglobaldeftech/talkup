@@ -1,4 +1,6 @@
+// lib/screens/splash_screen.dart
 import '../../app_export.dart';
+import '../../widgets/custom_image_view.dart';
 import 'controller/splash_controller.dart';
 
 class SplashScreen extends GetWidget<SplashController> {
@@ -6,14 +8,59 @@ class SplashScreen extends GetWidget<SplashController> {
 
   @override
   Widget build(BuildContext context) {
-    return const SafeArea(
-        child: Scaffold(
-      backgroundColor: primaryColor,
-      body: CustomBackground(
-        widgetChild: Center(
-          child:  Text("This is Sample"),
+    return SafeArea(
+      child: Scaffold(
+        body: Container(
+          decoration: BoxDecoration(
+            color: whiteColor,
+            image: DecorationImage(
+              image: AssetImage(ImageConstant.imgBackground),
+              fit: BoxFit.cover,
+              opacity: 0.2, // Adjust opacity as needed
+            ),
+          ),
+          child: Stack(
+            children: [
+              Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    // Logo
+                    CustomImageView(
+                      width: 200,
+                      imagePath: ImageConstant.imgLogo,
+                    ),
+                    const SizedBox(height: 24),
+                    // Linear Progress Bar
+                    const SizedBox(
+                      width: 200,
+                      child: LinearProgressIndicator(
+                        backgroundColor: blackColor,
+                        valueColor: AlwaysStoppedAnimation<Color>(whiteColor),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              // App Version (Bottom Center)
+              const Positioned(
+                bottom: 16,
+                left: 0,
+                right: 0,
+                child: Text(
+                  "V.1.0.0",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: blackColor,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              )
+            ],
+          ),
         ),
       ),
-    ));
+    );
   }
 }

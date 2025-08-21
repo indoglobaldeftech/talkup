@@ -1,23 +1,19 @@
 import '../app_export.dart';
+import '../presentation/auth_screen/bindings/auth_binding.dart';
+import '../presentation/auth_screen/view/login_screen.dart';
+import '../presentation/auth_screen/view/otp_screen.dart';
+import '../presentation/intro_screen/bindings/intro_binding.dart';
+import '../presentation/intro_screen/view/intro_screen.dart';
+import '../presentation/intro_screen/view/intro_screen_animated.dart';
 import '../presentation/splash_screen/binding/splash_binding.dart';
 import '../presentation/splash_screen/splash_screen.dart';
 
 class AppRoutes {
   static const String splashScreen = '/splash_screen';
   static const String loginScreen = '/login_screen';
-  // static const String dashBoardScreen = '/dashboard_screen';
-  // static const String otpScreen = '/otp_screen';
-  // static const String registerScreen = '/register_screen';
-  // static const String searchScreen = '/search_screen';
-  // static const String profileScreen = '/profile_screen';
-  // static const String paymentHistoryScreen = '/payment_history_screen';
-  // static const String notification = '/notification_screen';
-  // static const String productDetails = '/product_Details_screen';
-  // static const String payTo = '/pay_to_screen';
-  // static const String location = '/location';
-  // static const String comingsoon = '/comingsoon';
-  // static const String razorpay = '/razorpay';
-  // static const String editProfile = '/edit_profile';
+  static const String otpScreen = '/otp_screen';
+  static const String introScreen = '/intro';
+
 
   static List<GetPage> pages = [
     GetPage(
@@ -27,6 +23,26 @@ class AppRoutes {
         SplashBinding(),
       ],
     ),
+    GetPage(
+      name: introScreen,
+      page: () => const IntroScreenAnimated(),
+      binding: IntroBinding(),
+    ),
+    GetPage(
+      name: loginScreen,
+      page: () => const LoginScreen(),
+      bindings: [
+        AuthBinding(),
+      ],
+    ),
+    GetPage(
+      name: otpScreen,
+      page: () => const OtpScreen(),
+      bindings: [
+        AuthBinding(),
+      ],
+    )
+
     /*GetPage(
       name: dashBoardScreen,
       page: () => const DashboardScreen(),
