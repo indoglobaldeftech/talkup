@@ -15,7 +15,7 @@ class IntroController extends GetxController {
       description: 'Discover amazing features and get the best experience with our application.',
     ),
     IntroModel(
-      image: 'assets/images/intro6.jpg',
+      image: 'assets/images/intro6.png',
       title: 'Easy to Use',
       description: 'Our intuitive design makes it simple for anyone to navigate and enjoy all features.',
     ),
