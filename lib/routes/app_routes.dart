@@ -25,7 +25,7 @@ class AppRoutes {
     ),
     GetPage(
       name: introScreen,
-      page: () => const IntroScreenAnimated(),
+      page: () => const IntroScreen(),
       binding: IntroBinding(),
     ),
     GetPage(

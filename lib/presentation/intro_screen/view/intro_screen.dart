@@ -25,7 +25,7 @@ class IntroScreen extends GetWidget<IntroController> {
                       child: const Text(
                         'Skip',
                         style: TextStyle(
-                          color: Colors.grey,
+                          color: Colors.black,
                           fontSize: 16,
                           fontWeight: FontWeight.w500,
                         ),
@@ -53,7 +53,7 @@ class IntroScreen extends GetWidget<IntroController> {
                             imagePath: intro.image,
                             height: MediaQuery.of(context).size.height * 0.4,
                             width: MediaQuery.of(context).size.width * 0.8,
-                            fit: BoxFit.contain,
+                            fit: BoxFit.fitWidth,
                           ),
 
                           const SizedBox(height: 40),
@@ -105,7 +105,7 @@ class IntroScreen extends GetWidget<IntroController> {
                           width: controller.currentPage.value == index ? 24 : 8,
                           decoration: BoxDecoration(
                             color: controller.currentPage.value == index
-                                ? Colors.blue
+                                ? blueColor
                                 : Colors.grey.shade300,
                             borderRadius: BorderRadius.circular(4),
                           ),
@@ -122,7 +122,7 @@ class IntroScreen extends GetWidget<IntroController> {
                       child: ElevatedButton(
                         onPressed: controller.nextPage,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.blue,
+                          backgroundColor: blueColor,
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),

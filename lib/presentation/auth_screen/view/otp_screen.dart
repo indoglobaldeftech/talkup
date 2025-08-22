@@ -3,13 +3,11 @@ import 'package:pinput/pinput.dart';
 import '../../../app_export.dart';
 import '../controllers/otp_controller.dart';
 
-class OtpScreen extends StatelessWidget {
+class OtpScreen extends GetWidget<OtpController> {
   const OtpScreen({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    final OtpController controller = Get.find<OtpController>();
-
     final defaultPinTheme = PinTheme(
       width: 56,
       height: 56,
@@ -52,27 +50,24 @@ class OtpScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: 20),
-
               // Header
               const Text(
                 'Verify OTP',
                 style: TextStyle(
-                  fontSize: 32,
+                  fontSize: 26,
                   fontWeight: FontWeight.bold,
                   color: Colors.black87,
                 ),
               ),
               const SizedBox(height: 8),
-              Obx(() => Text(
+              Text(
                 'Enter the 6-digit code sent to +91${controller.phoneNumber}',
                 style: const TextStyle(
                   fontSize: 16,
                   color: Colors.grey,
                 ),
-              )),
-
+              ),
               const SizedBox(height: 40),
-
               // OTP Input
               Center(
                 child: Pinput(
@@ -86,73 +81,68 @@ class OtpScreen extends StatelessWidget {
                   onCompleted: (pin) => controller.verifyOTP(),
                 ),
               ),
-
               const SizedBox(height: 32),
-
               // Verify Button
-              Obx(() => SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: ElevatedButton(
-                  onPressed: controller.isLoading.value
-                      ? null
-                      : () => controller.verifyOTP(),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.blue,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+              SizedBox(
+                  width: double.infinity,
+                  height: 52,
+                  child: Obx(
+                    () => ElevatedButton(
+                      onPressed: controller.isLoading.value ? null : () => controller.verifyOTP(),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: blueColor,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        elevation: 2,
+                      ),
+                      child: controller.isLoading.value
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                              ),
+                            )
+                          : const Text(
+                              'Verify OTP',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                     ),
-                    elevation: 2,
-                  ),
-                  child: controller.isLoading.value
-                      ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                    ),
-                  )
-                      : const Text(
-                    'Verify OTP',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              )),
+                  )),
 
               const SizedBox(height: 24),
-
               // Resend OTP
               Center(
-                child: Obx(() => controller.canResend.value
-                    ? TextButton(
-                  onPressed: controller.isResending.value
-                      ? null
-                      : () => controller.resendOTP(),
-                  child: controller.isResending.value
-                      ? const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                      : const Text(
-                    'Resend OTP',
-                    style: TextStyle(
-                      color: Colors.blue,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                )
-                    : Text(
-                  'Resend OTP in ${controller.countdown.value}s',
-                  style: const TextStyle(
-                    color: Colors.grey,
-                  ),
-                ),
+                child: Obx(
+                  () => controller.canResend.value
+                      ? TextButton(
+                          onPressed: controller.isResending.value ? null : () => controller.resendOTP(),
+                          child: controller.isResending.value
+                              ? const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                )
+                              : const Text(
+                                  'Resend OTP',
+                                  style: TextStyle(
+                                    color: Colors.blue,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                        )
+                      : Text(
+                          'Resend OTP in ${controller.countdown.value}s',
+                          style: const TextStyle(
+                            color: Colors.grey,
+                          ),
+                        ),
                 ),
               ),
 

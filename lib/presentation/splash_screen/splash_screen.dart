@@ -32,11 +32,27 @@ class SplashScreen extends GetWidget<SplashController> {
                     ),
                     const SizedBox(height: 24),
                     // Linear Progress Bar
-                    const SizedBox(
+                    SizedBox(
                       width: 200,
-                      child: LinearProgressIndicator(
-                        backgroundColor: blackColor,
-                        valueColor: AlwaysStoppedAnimation<Color>(whiteColor),
+                      height: 4,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(2),
+                          gradient: const LinearGradient(
+                            colors: [
+                              blueColor, // Dark blue
+                              redColor, // Medium blue
+                              greenColor, // Light blue
+                              yellowColor, // Lighter blue
+                            ],
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                          ),
+                        ),
+                        child: const LinearProgressIndicator(
+                          backgroundColor: Colors.transparent,
+                          valueColor: AlwaysStoppedAnimation<Color>(Colors.black54),
+                        ),
                       ),
                     ),
                   ],

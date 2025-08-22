@@ -10,19 +10,19 @@ class IntroController extends GetxController {
   // Intro data
   final List<IntroModel> introPages = [
     IntroModel(
-      image: 'assets/images/intro5.jpg',
-      title: 'Welcome to Our App',
-      description: 'Discover amazing features and get the best experience with our application.',
+      image: 'assets/images/intro1.png',
+      title: 'Welcome to TalkUp',
+      description: 'Break language barriers instantly! Translate speech, text, and conversations in real-time across 100+ languages.',
     ),
     IntroModel(
-      image: 'assets/images/intro6.png',
-      title: 'Easy to Use',
-      description: 'Our intuitive design makes it simple for anyone to navigate and enjoy all features.',
+      image: 'assets/images/intro2.png',
+      title: 'Speak & Translate',
+      description: 'Simply speak into your phone and hear instant translations. Perfect for travel, business, and connecting with people worldwide.',
     ),
     IntroModel(
-      image: 'assets/images/intro_image2.png',
-      title: 'Get Started',
-      description: 'Ready to begin your journey? Let\'s get you set up and ready to go!',
+      image: 'assets/images/intro3.png',
+      title: 'Connect Globally',
+      description: 'Ready to communicate without limits? Start your journey to seamless global conversations today!',
     ),
   ];
 
@@ -62,7 +62,7 @@ class IntroController extends GetxController {
     // Save that user has seen intro
     prefs.putBool(hasSeenIntro, true);
     // Navigate to login or main screen
-    Get.offAllNamed('/login'); // or wherever you want to navigate
+    Get.offAllNamed(AppRoutes.loginScreen); // or wherever you want to navigate
   }
 
   // Handle page change

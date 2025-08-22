@@ -1,8 +1,7 @@
 import 'package:country_picker/country_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
+import 'package:talkup/app_export.dart';
 
 class AuthController extends GetxController {
   final TextEditingController phoneController = TextEditingController();
@@ -46,47 +45,8 @@ class AuthController extends GetxController {
   // Send OTP
   Future<void> sendOTP() async {
     String phone = phoneController.text.trim();
-
     if (!validatePhoneNumber(phone)) return;
-
-    try {
-      isLoading.value = true;
-      phoneNumber.value = phone;
-
-      // Replace with your actual API endpoint
-      final response = await http.post(
-        Uri.parse('https://your-api.com/send-otp'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'phone': '+91$phone',
-        }),
-      );
-
-      if (response.statusCode == 200) {
-        Get.snackbar(
-          'Success',
-          'OTP sent successfully to +91$phone',
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.green,
-          colorText: Colors.white,
-        );
-
-        // Navigate to OTP screen
-        Get.toNamed('/otp', arguments: phone);
-      } else {
-        throw Exception('Failed to send OTP');
-      }
-    } catch (e) {
-      Get.snackbar(
-        'Error',
-        'Failed to send OTP. Please try again.',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
-    } finally {
-      isLoading.value = false;
-    }
+    Get.toNamed(AppRoutes.otpScreen, arguments: phone);
   }
 
   // Show country picker dialog:

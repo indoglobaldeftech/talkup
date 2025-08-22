@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import '../../../app_export.dart';
+import '../../../widgets/custom_image_view.dart';
 import '../../../widgets/custom_text_form_field.dart';
 import '../controllers/auth_controller.dart';
 class LoginScreen extends GetWidget<AuthController> {
@@ -13,14 +14,18 @@ class LoginScreen extends GetWidget<AuthController> {
         child: Padding(
           padding: const EdgeInsets.all(24.0),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const SizedBox(height: 60),
+              const SizedBox(height: 150),
               // Header
+              CustomImageView(
+                width: 200,
+                imagePath: ImageConstant.imgLogo,
+              ),
               const Text(
                 'Welcome Back!',
                 style: TextStyle(
-                  fontSize: 32,
+                  fontSize: 24,
                   fontWeight: FontWeight.bold,
                   color: Colors.black87,
                 ),
@@ -33,12 +38,13 @@ class LoginScreen extends GetWidget<AuthController> {
                   color: Colors.grey,
                 ),
               ),
-              const SizedBox(height: 60),
+              const SizedBox(height: 40),
               // Phone Number Input
               Obx(() => CustomTextFormField(
                 controller: controller.phoneController,
                 hintText: "Enter 10-digit mobile number",
                 labelText: "Mobile Number",
+                labelStyle: const TextStyle(color: blueColor),
                 height: 70,
                 inputFormatters: [
                   FilteringTextInputFormatter.digitsOnly,
@@ -68,7 +74,6 @@ class LoginScreen extends GetWidget<AuthController> {
                 ),
                 prefixConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
               )),
-              const SizedBox(height: 32),
               // Send OTP Button
               Obx(() => SizedBox(
                 width: double.infinity,
@@ -78,7 +83,7 @@ class LoginScreen extends GetWidget<AuthController> {
                       ? null
                       : () => controller.sendOTP(),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.blue,
+                    backgroundColor: blueColor,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
