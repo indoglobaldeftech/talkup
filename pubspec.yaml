@@ -73,6 +73,7 @@ dependencies:
   path_provider:
   crypto:
   country_picker:
+  gradient_borders:
 
 dev_dependencies:
   flutter_test:

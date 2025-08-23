@@ -13,6 +13,7 @@ const Color offerBigColor = Color(0xfffcd29e);
 const Color darkGray = Color(0xff333333);
 
 const Color blueColor = Color(0xff1669f3);
+const Color blueColorDark = Color(0xff2c2e56);
 const Color redColor = Color(0xffe73325);
 const Color yellowColor = Color(0xfffab303);
 const Color greenColor = Color(0xff1e9956);

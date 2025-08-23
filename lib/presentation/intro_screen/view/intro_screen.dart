@@ -72,13 +72,15 @@ class IntroScreen extends GetWidget<IntroController> {
                           const SizedBox(height: 16),
 
                           // Description
-                          Text(
-                            intro.description,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              color: Colors.grey,
-                              height: 1.5,
+                          Expanded(
+                            child: Text(
+                              intro.description,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                color: Colors.grey,
+                                height: 1.5,
+                              ),
                             ),
                           ),
                         ],

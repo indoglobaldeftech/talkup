@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:gradient_borders/input_borders/gradient_outline_input_border.dart';
 
 import '../app_export.dart'; // Replace this with actual imports if needed
 
@@ -119,13 +120,20 @@ class CustomTextFormField extends StatelessWidget {
     );
   }
 
-  OutlineInputBorder _defaultBorder() {
-    return OutlineInputBorder(
-      borderRadius: BorderRadius.circular(8),
-      borderSide: const BorderSide(
-        color: Colors.grey,
-        width: 1,
+  // Replace your _defaultBorder method with this:
+  GradientOutlineInputBorder _defaultBorder() {
+    return const GradientOutlineInputBorder(
+      borderRadius: BorderRadius.all(Radius.circular(12)),
+      gradient: LinearGradient(
+        colors: [
+          Color(0xFF856EB9), // Purple
+          Color(0xFFBC7598), // Pink
+          Color(0xFF9475D9), // Light purple
+        ],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
       ),
+      width: 1.5,
     );
   }
 }

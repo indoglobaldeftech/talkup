@@ -9,18 +9,13 @@ class CustomBackground extends StatelessWidget {
       margin:  EdgeInsets.only(bottom: 10.h, top: 5.h, left: 10.h, right: 10.h),
       height: double.maxFinite,
       decoration: BoxDecoration(
-        color: primaryColor,
-        border: Border.all(
-          color: primaryColor!,
-          style: BorderStyle.solid,
-          width: 1.0,
+        image: DecorationImage(
+          image: AssetImage(ImageConstant.imAllBg),
+          fit: BoxFit.cover,
+          opacity: 0.2, // Adjust opacity as needed
         ),
-        borderRadius:  BorderRadius.only(
-            topLeft:  Radius.circular(10.h),
-            topRight:  Radius.circular(10.h),
-            bottomLeft: Radius.circular(10.h),
-            bottomRight: Radius.circular(10.h)),
       ),
+
       child: widgetChild,
     );
   }
