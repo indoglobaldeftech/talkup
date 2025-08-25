@@ -1,0 +1,2 @@
+/Users/ram/Desktop/Learning Project/talkup/android/app/.cxx/RelWithDebInfo/l1i542ny/armeabi-v7a/CMakeFiles/edit_cache.dir
+/Users/ram/Desktop/Learning Project/talkup/android/app/.cxx/RelWithDebInfo/l1i542ny/armeabi-v7a/CMakeFiles/rebuild_cache.dir

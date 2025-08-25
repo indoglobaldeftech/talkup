@@ -1,5 +1,7 @@
 import 'package:talkup/presentation/chat_screen/bindings/chat_binding.dart';
 import 'package:talkup/presentation/chat_screen/view/chat_screen.dart';
+import 'package:talkup/presentation/dashboard_screen/bindings/drawer_binding.dart';
+import 'package:talkup/presentation/dashboard_screen/view/main_screen.dart';
 
 import '../app_export.dart';
 import '../presentation/auth_screen/bindings/auth_binding.dart';
@@ -16,6 +18,7 @@ class AppRoutes {
   static const String loginScreen = '/login_screen';
   static const String otpScreen = '/otp_screen';
   static const String chatScreen = '/chat_screen';
+  static const String mainScreen = '/main_screen';
   static const String introScreen = '/intro';
 
 
@@ -51,6 +54,13 @@ class AppRoutes {
       page: () => const ChatScreen(),
       bindings: [
         ChatBinding(),
+      ],
+    ),
+    GetPage(
+      name: mainScreen,
+      page: () =>  MainScreen(),
+      bindings: [
+        DrawerBinding(),
       ],
     )
 

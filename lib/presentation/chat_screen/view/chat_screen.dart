@@ -1,82 +1,20 @@
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:talkup/app_export.dart';
 import 'package:talkup/widgets/custom_image_view.dart';
-import '../../../core/constants/image_constant.dart';
 import '../../../widgets/chat_bubble.dart';
 import '../controllers/chat_controller.dart';
-
 class ChatScreen extends GetWidget<ChatController> {
   const ChatScreen({Key? key}) : super(key: key);
-
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.grey.shade100,
-      appBar: _buildAppBar(),
-      body: Column(
-        children: [
-          _buildUsageHeader(),
-          _buildChatArea(),
-          _buildBottomControlPanel(),
-        ],
-      ),
-    );
-  }
-
-  PreferredSizeWidget _buildAppBar() {
-    return AppBar(
-      backgroundColor: Colors.white,
-      elevation: 0,
-      leading: IconButton(
-        icon: const Icon(Icons.menu, color:blueColorDark ,size: 28,),
-        onPressed: () => Scaffold.of(Get.context!).openDrawer(),
-      ),
-      title: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          CustomImageView(
-            width: 100,
-            imagePath: ImageConstant.imgLogo,
-          ),
-        ],
-      ),
-      actions: [
-        Stack(
-          children: [
-            IconButton(
-              icon:  const Icon(Icons.notifications_none, color: blueColorDark,size: 28,),
-              onPressed: () => controller.openNotifications(),
-            ),
-            Positioned(
-              right: 8,
-              top: 8,
-              child: Container(
-                padding: const EdgeInsets.all(2),
-                decoration: BoxDecoration(
-                  color: Colors.red,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                constraints: const BoxConstraints(
-                  minWidth: 16,
-                  minHeight: 16,
-                ),
-                child: const Text(
-                  '1',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            ),
-          ],
-        ),
+    return Column(
+      children: [
+        _buildUsageHeader(),
+        _buildChatArea(),
+        _buildBottomControlPanel(),
       ],
     );
   }
+
 
   Widget _buildUsageHeader() {
     return Container(
@@ -173,7 +111,7 @@ class ChatScreen extends GetWidget<ChatController> {
 
   Widget _buildBottomControlPanel() {
     return Container(
-      padding: const EdgeInsets.only(left: 10,right: 10,top: 8,bottom: 50),
+      padding: const EdgeInsets.only(left: 10,right: 10,bottom: 50),
       color: Colors.white,
       child: Column(
         children: [
@@ -194,7 +132,7 @@ class ChatScreen extends GetWidget<ChatController> {
                 ),
               ),
               // Timer Display
-              Spacer(),
+              const Spacer(),
               Column(
                 children: [
                   CustomImageView(
@@ -212,7 +150,7 @@ class ChatScreen extends GetWidget<ChatController> {
                       )),
                 ],
               ),
-              Spacer(),
+              const Spacer(),
               // Right Microphone (Target Language)
               GestureDetector(
                 onTap: () => {
@@ -235,19 +173,15 @@ class ChatScreen extends GetWidget<ChatController> {
                 child: GestureDetector(
                   onTap: () => controller.selectSourceLanguage(),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    decoration: BoxDecoration(
-                      color: Colors.grey.shade100,
-                      borderRadius: BorderRadius.circular(25),
-                    ),
+                    padding: const EdgeInsets.only(left: 10),
                     child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.start,
                       children: [
                         Obx(() => Text(
                               controller.sourceLanguageFlag.value,
-                              style: const TextStyle(fontSize: 20),
+                              style: const TextStyle(fontSize: 16),
                             )),
-                        const SizedBox(width: 8),
+                        const Icon(Icons.arrow_drop_down_outlined),
                         Obx(() => Text(
                               controller.sourceLanguageName.value,
                               style: const TextStyle(
@@ -267,19 +201,15 @@ class ChatScreen extends GetWidget<ChatController> {
                 child: GestureDetector(
                   onTap: () => controller.selectTargetLanguage(),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    decoration: BoxDecoration(
-                      color: Colors.grey.shade100,
-                      borderRadius: BorderRadius.circular(25),
-                    ),
+                    padding: const EdgeInsets.only(right: 10),
                     child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.end,
                       children: [
                         Obx(() => Text(
                               controller.targetLanguageFlag.value,
                               style: const TextStyle(fontSize: 20),
                             )),
-                        const SizedBox(width: 8),
+                        const Icon(Icons.arrow_drop_down_outlined),
                         Obx(() => Text(
                               controller.targetLanguageName.value,
                               style: const TextStyle(
@@ -300,30 +230,4 @@ class ChatScreen extends GetWidget<ChatController> {
     );
   }
 
-  Widget _buildBottomNavigation() {
-    return Container(
-      height: 60,
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: Colors.grey, width: 0.5)),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          IconButton(
-            icon: const Icon(Icons.arrow_back_ios, color: Colors.grey),
-            onPressed: () => Get.back(),
-          ),
-          IconButton(
-            icon: const Icon(Icons.circle, color: Colors.grey, size: 12),
-            onPressed: () {},
-          ),
-          IconButton(
-            icon: const Icon(Icons.menu, color: Colors.grey),
-            onPressed: () {},
-          ),
-        ],
-      ),
-    );
-  }
 }
