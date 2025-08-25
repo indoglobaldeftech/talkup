@@ -32,15 +32,13 @@ class LoginScreen extends GetWidget<AuthController> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          SizedBox(height: keyboardHeight > 0 ? 20 : 40),
+                          SizedBox(height: keyboardHeight > 0 ? 20 : 80),
                           // Logo - smaller when keyboard is visible
                           CustomImageView(
-                            width: keyboardHeight > 0 ? 120 : 200,
+                            width: keyboardHeight > 0 ? 200 : 200,
                             imagePath: ImageConstant.imgLogo,
                           ),
-
-                          const SizedBox(height: 10),
-
+                          const SizedBox(height: 30),
                           // Welcome Text
                           const Text(
                             'Welcome Back!',
@@ -223,7 +221,7 @@ class LoginScreen extends GetWidget<AuthController> {
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: const BoxDecoration(
-                    color: blueColor,
+                    color: blueColorDark,
                     borderRadius: BorderRadius.only(
                       topLeft: Radius.circular(16),
                       topRight: Radius.circular(16),
@@ -270,14 +268,14 @@ class LoginScreen extends GetWidget<AuthController> {
                         trailing: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
-                            color: Colors.blue.shade100,
+                            color: Colors.grey.shade300,
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(
                             country['code'] ?? '+0',
-                            style: TextStyle(
+                            style: const TextStyle(
                               fontWeight: FontWeight.w600,
-                              color: Colors.blue.shade700,
+                              color: blackColor,
                             ),
                           ),
                         ),

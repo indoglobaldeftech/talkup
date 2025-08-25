@@ -5,7 +5,7 @@ class SplashController extends GetxController {
   @override
   void onReady() {
     Future.delayed(const Duration(milliseconds: 2000), () {
-      if(prefs.getBool(hasSeenIntro) != null && prefs.getBool(hasSeenIntro)! ){
+      /* if(prefs.getBool(hasSeenIntro) != null && prefs.getBool(hasSeenIntro)! ){
         Get.toNamed(
           AppRoutes.introScreen, // use login screen
         );
@@ -13,7 +13,10 @@ class SplashController extends GetxController {
         Get.toNamed(
           AppRoutes.introScreen, // use intro screen
         );
-      }
+      } */
+      Get.toNamed(
+        AppRoutes.loginScreen, // use intro screen
+      );
     });
   }
 }

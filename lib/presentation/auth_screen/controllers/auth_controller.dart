@@ -15,26 +15,11 @@ class AuthController extends GetxController {
     super.onClose();
   }
 
-
   // Add to AuthController class
   final RxString selectedCountryFlag = '🇮🇳'.obs;
   final RxString selectedCountryName = ''.obs;
 
-// Sample countries list
-  final List<Map<String, String>> countries = [
-    {'name': 'India', 'code': '+91', 'flag': '🇮🇳'},
-    {'name': 'United States', 'code': '+1', 'flag': '🇺🇸'},
-    {'name': 'United Kingdom', 'code': '+44', 'flag': '🇬🇧'},
-    {'name': 'Canada', 'code': '+1', 'flag': '🇨🇦'},
-    {'name': 'Australia', 'code': '+61', 'flag': '🇦🇺'},
-    {'name': 'Germany', 'code': '+49', 'flag': '🇩🇪'},
-    {'name': 'France', 'code': '+33', 'flag': '🇫🇷'},
-    {'name': 'Japan', 'code': '+81', 'flag': '🇯🇵'},
-    {'name': 'South Korea', 'code': '+82', 'flag': '🇰🇷'},
-    {'name': 'China', 'code': '+86', 'flag': '🇨🇳'},
-  ];
-
-// Update selected country method
+  // Update selected country method
   void updateSelectedCountry(Map<String, String> country) {
     selectedCountryCode.value = country['code'] ?? '+91';
     selectedCountryFlag.value = country['flag'] ?? '🇮🇳';

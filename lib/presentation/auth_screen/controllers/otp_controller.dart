@@ -3,6 +3,8 @@ import 'package:get/get.dart';
 import 'dart:convert';
 import 'dart:async';
 
+import '../../../routes/app_routes.dart';
+
 class OtpController extends GetxController {
   final TextEditingController otpController = TextEditingController();
   final RxBool isLoading = false.obs;
@@ -56,11 +58,12 @@ class OtpController extends GetxController {
       );
       return;
     }
+    Get.offAllNamed(AppRoutes.chatScreen);
   }
 
   // Resend OTP
   Future<void> resendOTP() async {
     if (!canResend.value) return;
-    
+
   }
 }

@@ -7,6 +7,17 @@ class ImageConstant {
   static String imAllBg = '$imagePath/bg.png';
   static String upArrow = '$iconPath/up_arrow.svg';
   static String imgBackPress = '$imagePath/back_press.svg';
+  static String imCopy = '$imagePath/copy.svg';
+  static String imDelete = '$imagePath/delete.svg';
+  static String imMicOne = '$imagePath/mic_one.svg';
+  static String imMicTwo = '$imagePath/mic_two.svg';
+  static String imScanTwo = '$imagePath/scaner_two.svg';
+  static String imScanOne = '$imagePath/scaner.svg';
+  static String imShare = '$imagePath/share.svg';
+  static String imWatch = '$imagePath/watch.svg';
+  static String imSan = '$imagePath/scan.svg';
+  static String imAddMinutes = '$imagePath/add_minutes.svg';
+
 
 
 }

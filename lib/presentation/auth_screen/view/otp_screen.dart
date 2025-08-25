@@ -17,13 +17,13 @@ class OtpScreen extends GetWidget<OtpController> {
         fontWeight: FontWeight.w600,
       ),
       decoration: BoxDecoration(
-        border: Border.all(color: const Color.fromRGBO(234, 239, 243, 1)),
+        border: Border.all(color: const Color.fromRGBO(155, 155, 155, 1.0)),
         borderRadius: BorderRadius.circular(12),
       ),
     );
 
     final focusedPinTheme = defaultPinTheme.copyDecorationWith(
-      border: Border.all(color: const Color.fromRGBO(114, 178, 238, 1)),
+      border: Border.all(color: blueColorDark),
       borderRadius: BorderRadius.circular(12),
     );
 
@@ -90,7 +90,7 @@ class OtpScreen extends GetWidget<OtpController> {
                     () => ElevatedButton(
                       onPressed: controller.isLoading.value ? null : () => controller.verifyOTP(),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: blueColor,
+                        backgroundColor: blueColorDark,
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),

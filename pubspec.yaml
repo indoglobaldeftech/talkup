@@ -56,7 +56,7 @@ dependencies:
   flutter_secure_storage:
   dots_indicator:
   firebase_messaging:
-  firebase_core:
+  firebase_core: ^4.0.0
   flutter_local_notifications:
   dio:
   flutter_downloader:

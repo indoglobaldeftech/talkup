@@ -11,13 +11,8 @@ class SplashScreen extends GetWidget<SplashController> {
     return SafeArea(
       child: Scaffold(
         body: Container(
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             color: whiteColor,
-            image: DecorationImage(
-              image: AssetImage(ImageConstant.imgBackground),
-              fit: BoxFit.cover,
-              opacity: 0.2, // Adjust opacity as needed
-            ),
           ),
           child: Stack(
             children: [
