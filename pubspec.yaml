@@ -98,15 +98,15 @@ flutter:
     - assets/images/
     - assets/lottie/
   fonts:
-    - family: Lexend Deca
+    - family: poppins
       fonts:
-        - asset: assets/fonts/LexendDecaBold.ttf
+        - asset: assets/fonts/poppinsbold.ttf
           weight: 700
-        - asset: assets/fonts/LexendDecaLight.ttf
+        - asset: assets/fonts/poppinslight.ttf
           weight: 300
-        - asset: assets/fonts/LexendDecaMedium.ttf
+        - asset: assets/fonts/poppinsmedium.ttf
           weight: 500
-        - asset: assets/fonts/LexendDecaSemiBold.ttf
+        - asset: assets/fonts/poppinssemibold.ttf
           weight: 600
-        - asset: assets/fonts/LexendDecaRegular.ttf
+        - asset: assets/fonts/poppinsthin.ttf
           weight: 400

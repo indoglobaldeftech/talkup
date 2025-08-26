@@ -1,7 +1,6 @@
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-
+import 'package:talkup/app_export.dart';
 import '../controllers/drawer_controller.dart';
+
 class CustomDrawer extends GetWidget<DrawerCustomController> {
   const CustomDrawer({Key? key}) : super(key: key);
 
@@ -26,9 +25,9 @@ class CustomDrawer extends GetWidget<DrawerCustomController> {
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            Color(0xff2c2e56),
-            Color(0xFF373A7D),
-            Color(0xFF4348A7),
+            grayLightColor,
+            grayLightColor,
+            grayLightColor,
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -36,63 +35,62 @@ class CustomDrawer extends GetWidget<DrawerCustomController> {
       ),
       child: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.only(left: 10,right: 10,top: 2),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Single Obx for entire user profile section
               Obx(() => Row(
-                children: [
-                  Container(
-                    width: 50,
-                    height: 50,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 3),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.2),
-                          blurRadius: 10,
-                          offset: const Offset(0, 5),
+                    children: [
+                      Container(
+                        width: 50,
+                        height: 50,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 3),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.2),
+                              blurRadius: 10,
+                              offset: const Offset(0, 5),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                    child: CircleAvatar(
-                      radius: 37,
-                      backgroundImage: controller.userImage.value.isNotEmpty
-                          ? NetworkImage(controller.userImage.value)
-                          : null,
-                      backgroundColor: Colors.white,
-                      child: controller.userImage.value.isEmpty
-                          ? Icon(Icons.person, size: 40, color: Colors.grey[600])
-                          : null,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          controller.userName.value,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
+                        child: CircleAvatar(
+                          radius: 37,
+                          backgroundImage:
+                              controller.userImage.value.isNotEmpty ? NetworkImage(controller.userImage.value) : null,
+                          backgroundColor: Colors.white,
+                          child: controller.userImage.value.isEmpty
+                              ? Icon(Icons.person, size: 40, color: Colors.grey[600])
+                              : null,
                         ),
-                        Text(
-                          controller.userMobile.value,
-                          style: const TextStyle(
-                            color: Colors.white70,
-                            fontSize: 14,
-                          ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              controller.userName.value,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            Text(
+                              controller.userMobile.value,
+                              style: const TextStyle(
+                                color: Colors.white70,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                  ),
-                ],
-              )),
+                      ),
+                    ],
+                  )),
             ],
           ),
         ),
@@ -102,17 +100,36 @@ class CustomDrawer extends GetWidget<DrawerCustomController> {
 
   Widget _buildMenuItems() {
     // Single Obx wrapping the entire list
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      child: ListView.builder(
-        padding: EdgeInsets.zero,
-        itemCount: controller.menuItems.length,
-        itemBuilder: (context, index) {
-          final item = controller.menuItems[index];
-          final isSelected = controller.selectedIndex.value == index;
-          return Container(
-            margin: const EdgeInsets.symmetric(horizontal: 12),
-            child: ListTile(
+    return ListView.builder(
+      padding: EdgeInsets.zero,
+      itemCount: controller.menuItems.length,
+      itemBuilder: (context, index) {
+        final item = controller.menuItems[index];
+        final isSelected = controller.selectedIndex.value == index;
+        return GestureDetector(
+          onTap: () => controller.selectMenuItem(index),
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 12,vertical: 8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Icon(
+                  item['icon'],
+                  color: isSelected ? blackColor : Colors.grey[600],
+                  size: 20,
+                ),
+                const SizedBox(width: 8,),
+                Text(
+                  item['title'],
+                  style: TextStyle(
+                    color: isSelected ? blackColor : Colors.grey[800],
+                    fontSize: 15,
+                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  ),
+                )
+              ],
+            ),
+            /*child:  ListTile(
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 10,
               ),
@@ -135,10 +152,10 @@ class CustomDrawer extends GetWidget<DrawerCustomController> {
                 borderRadius: BorderRadius.circular(10),
               ),
               onTap: () => controller.selectMenuItem(index),
-            ),
-          );
-        },
-      ),
+            ),*/
+          ),
+        );
+      },
     );
   }
 
@@ -155,7 +172,7 @@ class CustomDrawer extends GetWidget<DrawerCustomController> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
-            'TalkUp v1.0.0',
+            'TalkUp $appVersionName',
             style: TextStyle(
               color: Colors.grey[600],
               fontSize: 12,
@@ -166,4 +183,3 @@ class CustomDrawer extends GetWidget<DrawerCustomController> {
     );
   }
 }
-

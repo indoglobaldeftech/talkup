@@ -30,29 +30,27 @@ class LoginScreen extends GetWidget<AuthController> {
                     child: Padding(
                       padding: const EdgeInsets.all(24.0),
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          SizedBox(height: keyboardHeight > 0 ? 20 : 80),
+                          SizedBox(height: keyboardHeight > 0 ? 20 : 20),
                           // Logo - smaller when keyboard is visible
                           CustomImageView(
-                            width: keyboardHeight > 0 ? 200 : 200,
+                            width: 160,
                             imagePath: ImageConstant.imgLogo,
                           ),
-                          const SizedBox(height: 30),
+                          const SizedBox(height: 60),
                           // Welcome Text
                           const Text(
-                            'Welcome Back!',
+                            'Get Started',
                             style: TextStyle(
                               fontSize: 24,
                               fontWeight: FontWeight.bold,
                               color: Colors.black87,
                             ),
                           ),
-
-                          const SizedBox(height: 8),
-
+                          const SizedBox(height: 6),
                           const Text(
-                            'Enter your mobile number to continue',
+                            'Sign up or log in with your mobile number',
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 14,
@@ -60,16 +58,15 @@ class LoginScreen extends GetWidget<AuthController> {
                               color: blackColor,
                             ),
                           ),
-
-                          const SizedBox(height: 30),
-
+                          const SizedBox(height: 60),
                           // Phone Number Input
                           Obx(() => CustomTextFormField(
                                 controller: controller.phoneController,
                                 hintText: "Enter mobile number",
-                                labelText: "Mobile Number",
+                                labelText: "",
+                                fillColor: Colors.grey.shade300,
                                 labelStyle: const TextStyle(color: blackColor),
-                                height: 70,
+                                height: 50,
                                 inputFormatters: [
                                   FilteringTextInputFormatter.digitsOnly,
                                   LengthLimitingTextInputFormatter(10),
@@ -82,23 +79,23 @@ class LoginScreen extends GetWidget<AuthController> {
                                 ),
                               )),
 
-                          const SizedBox(height: 24),
+                          const SizedBox(height: 32),
 
                           // Send OTP Button
                           Obx(() => Container(
                             width: double.infinity,
-                            height: 52,
+                            height: 48,
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
                                 colors: [
-                                  Color(0xFF51558A), // Dark blue
-                                  Color(0xFF464886), // Medium blue
-                                  Color(0xFF313359), // Light blue
+                                  grayColor, // Dark blue
+                                  grayColor, // Medium blue
+                                  grayColor, // Light blue
                                 ],
                                 begin: Alignment.centerLeft,
                                 end: Alignment.centerRight,
                               ),
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(24),
                               boxShadow: [
                                 BoxShadow(
                                   color: const Color(0xFF20224A).withOpacity(0.3),
@@ -136,6 +133,16 @@ class LoginScreen extends GetWidget<AuthController> {
                               ),
                             ),
                           )),
+                          SizedBox(height: 10,),
+                          Text(
+                            'We will send an SMS with a one-time code. Carrier rates may apply.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.grey.shade600,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
 
 
                           // Spacer that works with scrolling
@@ -143,7 +150,7 @@ class LoginScreen extends GetWidget<AuthController> {
                           if (keyboardHeight > 0) const SizedBox(height: 20),
 
                           // Footer
-                          _buildFooterSection(),
+                         //_buildFooterSection(),
                         ],
                       ),
                     ),
@@ -165,41 +172,38 @@ class LoginScreen extends GetWidget<AuthController> {
         _showCountryPickerDialog(context, controller);
       },
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+        padding: const EdgeInsets.only(left: 5,right: 2),
         margin: const EdgeInsets.only(right: 4),
-        decoration: BoxDecoration(
-          border: Border(
-            right: BorderSide(
-              color: Colors.grey.shade300,
-              width: 1,
-            ),
-          ),
-        ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             // Country flag (if available in controller)
             if (controller.selectedCountryFlag.value.isNotEmpty) ...[
               Text(
                 controller.selectedCountryFlag.value,
-                style: const TextStyle(fontSize: 18),
+                style: const TextStyle(fontSize: 28),
               ),
               const SizedBox(width: 6),
             ],
-            Text(
-              controller.selectedCountryCode.value,
-              style: const TextStyle(
-                fontSize: 16,
-                color: Colors.black87,
-                fontWeight: FontWeight.w600,
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                controller.selectedCountryCode.value,
+                style: const TextStyle(
+                  fontSize: 16,
+                  color: Colors.black87,
+                  fontWeight: FontWeight.w400,
+                ),
               ),
             ),
-            const SizedBox(width: 4),
-            Icon(
-              Icons.keyboard_arrow_down,
-              size: 20,
-              color: Colors.grey.shade600,
-            ),
+            // const SizedBox(width: 4),
+            // Icon(
+            //   Icons.keyboard_arrow_down,
+            //   size: 20,
+            //   color: Colors.grey.shade600,
+            // ),
           ],
         ),
       ),

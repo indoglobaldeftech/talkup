@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'core/constants/colors.dart';
 
 class CustomTheme {
-  static const lightThemeFont = "Lexend Deca", darkThemeFont = "Lexend Deca";
+  static const lightThemeFont = "poppins", darkThemeFont = "poppins";
   // light theme
   static final lightTheme = ThemeData(
     primaryColor: lightThemeColor,

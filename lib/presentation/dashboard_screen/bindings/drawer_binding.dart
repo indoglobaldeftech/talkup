@@ -1,10 +1,12 @@
 import 'package:get/get.dart';
 import 'package:talkup/presentation/chat_screen/controllers/chat_controller.dart';
+import '../../chat_scan_screen/controllers/chat_scan_controller.dart';
 import '../controllers/drawer_controller.dart';
 class DrawerBinding extends Bindings {
   @override
   void dependencies() {
     Get.lazyPut<DrawerCustomController>(() => DrawerCustomController());
     Get.lazyPut<ChatController>(() => ChatController());
+    Get.lazyPut<ChatScanController>(() => ChatScanController());
   }
 }

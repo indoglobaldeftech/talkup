@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:talkup/app_export.dart';
 
 class DrawerCustomController extends GetxController {
   // Define selectedIndex as a reactive variable
@@ -12,14 +13,14 @@ class DrawerCustomController extends GetxController {
 
   // Menu items
   final List<Map<String, dynamic>> menuItems = [
-    {'title': 'Home', 'icon': Icons.home, 'route': '/home'},
-    {'title': 'Chat History', 'icon': Icons.chat_bubble_outline, 'route': '/chat-history'},
-    {'title': 'Translate', 'icon': Icons.translate, 'route': '/translate'},
+    {'title': 'Home', 'icon': Icons.home_outlined, 'route': '/home'},
+    {'title': 'Scan Image', 'icon': Icons.chat_bubble_outline, 'route': '/chat-history'},
+    {'title': 'Add Minutes', 'icon': Icons.translate, 'route': '/translate'},
     {'title': 'Voice Settings', 'icon': Icons.mic_outlined, 'route': '/voice-settings'},
-    {'title': 'Language Settings', 'icon': Icons.language, 'route': '/language-settings'},
     {'title': 'Profile', 'icon': Icons.person_outline, 'route': '/profile'},
     {'title': 'Subscription', 'icon': Icons.star_outline, 'route': '/subscription'},
     {'title': 'Help & Support', 'icon': Icons.help_outline, 'route': '/help'},
+    {'title': 'Privacy Policy', 'icon': Icons.privacy_tip_outlined, 'route': '/help'},
     {'title': 'Settings', 'icon': Icons.settings_outlined, 'route': '/settings'},
     {'title': 'Logout', 'icon': Icons.logout, 'route': '/logout'},
   ];
@@ -41,58 +42,11 @@ class DrawerCustomController extends GetxController {
   void selectMenuItem(int index) {
     selectedIndex.value = index; // Update the reactive variable
     final selectedItem = menuItems[index];
-
     // Close drawer
     Get.back();
-
-    // Handle navigation
-    _handleNavigation(selectedItem['route']);
-
-    // Show feedback
-    Get.snackbar(
-      'Navigation',
-      'Selected: ${selectedItem['title']}',
-      snackPosition: SnackPosition.BOTTOM,
-      duration: const Duration(seconds: 1),
-      backgroundColor: Colors.blue.withOpacity(0.8),
-      colorText: Colors.white,
-    );
   }
 
-  void _handleNavigation(String route) {
-    switch (route) {
-      case '/home':
-        Get.offAllNamed('/home');
-        break;
-      case '/chat-history':
-        Get.toNamed('/chat-history');
-        break;
-      case '/translate':
-        Get.toNamed('/translate');
-        break;
-      case '/voice-settings':
-        Get.toNamed('/voice-settings');
-        break;
-      case '/language-settings':
-        Get.toNamed('/language-settings');
-        break;
-      case '/profile':
-        Get.toNamed('/profile');
-        break;
-      case '/subscription':
-        Get.toNamed('/subscription');
-        break;
-      case '/help':
-        Get.toNamed('/help');
-        break;
-      case '/settings':
-        Get.toNamed('/settings');
-        break;
-      case '/logout':
-        _handleLogout();
-        break;
-    }
-  }
+
 
   void editProfile() {
     Get.back();

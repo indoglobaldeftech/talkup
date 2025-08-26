@@ -7,6 +7,8 @@ import '../app_export.dart';
 import '../presentation/auth_screen/bindings/auth_binding.dart';
 import '../presentation/auth_screen/view/login_screen.dart';
 import '../presentation/auth_screen/view/otp_screen.dart';
+import '../presentation/chat_scan_screen/bindings/chat_scan_binding.dart';
+import '../presentation/chat_scan_screen/view/chat_scan_screen.dart';
 import '../presentation/intro_screen/bindings/intro_binding.dart';
 import '../presentation/intro_screen/view/intro_screen.dart';
 import '../presentation/intro_screen/view/intro_screen_animated.dart';
@@ -18,9 +20,9 @@ class AppRoutes {
   static const String loginScreen = '/login_screen';
   static const String otpScreen = '/otp_screen';
   static const String chatScreen = '/chat_screen';
+  static const String chatScanScreen = '/chat_scan_screen';
   static const String mainScreen = '/main_screen';
   static const String introScreen = '/intro';
-
 
   static List<GetPage> pages = [
     GetPage(
@@ -54,6 +56,13 @@ class AppRoutes {
       page: () => const ChatScreen(),
       bindings: [
         ChatBinding(),
+      ],
+    ),
+    GetPage(
+      name: chatScanScreen,
+      page: () => const ChatScanScreen(),
+      bindings: [
+        ChatScanBinding(),
       ],
     ),
     GetPage(

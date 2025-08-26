@@ -27,7 +27,7 @@ class SplashScreen extends GetWidget<SplashController> {
                     ),
                     const SizedBox(height: 24),
                     // Linear Progress Bar
-                    SizedBox(
+                   /* SizedBox(
                       width: 200,
                       height: 4,
                       child: Container(
@@ -49,7 +49,7 @@ class SplashScreen extends GetWidget<SplashController> {
                           valueColor: AlwaysStoppedAnimation<Color>(Colors.black54),
                         ),
                       ),
-                    ),
+                    ),*/
                   ],
                 ),
               ),
@@ -59,7 +59,7 @@ class SplashScreen extends GetWidget<SplashController> {
                 left: 0,
                 right: 0,
                 child: Text(
-                  "V.1.0.0",
+                  appVersionName,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: blackColor,

@@ -10,10 +10,11 @@ const Color headingColor = Color(0xff271f1b);
 const Color textFieldColor = Color(0xffed8b44);
 const Color textColorRed = Color(0xffd24b45);
 const Color offerBigColor = Color(0xfffcd29e);
-const Color darkGray = Color(0xff333333);
+const Color grayColor = Color(0xff808080);
+const Color grayLightColor = Color(0xff9b9999);
 
-const Color blueColor = Color(0xff1669f3);
-const Color blueColorDark = Color(0xff2c2e56);
+const Color blueColor = Color(0xff1c57ff);
+const Color blueColorDark = Color(0xff000000);
 const Color redColor = Color(0xffe73325);
 const Color yellowColor = Color(0xfffab303);
 const Color greenColor = Color(0xff1e9956);

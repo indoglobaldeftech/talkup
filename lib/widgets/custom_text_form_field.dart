@@ -126,14 +126,16 @@ class CustomTextFormField extends StatelessWidget {
       borderRadius: BorderRadius.all(Radius.circular(12)),
       gradient: LinearGradient(
         colors: [
-          Color(0xFF856EB9), // Purple
-          Color(0xFFBC7598), // Pink
-          Color(0xFF9475D9), // Light purple
+          Color(0xFF808080), // Purple
+          Color(0xFF808080), // Purple
+          Color(0xFF808080), // Purple
+          // Color(0xFFBC7598), // Pink
+          // Color(0xFF9475D9), // Light purple
         ],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       ),
-      width: 1.5,
+      width: 1,
     );
   }
 }

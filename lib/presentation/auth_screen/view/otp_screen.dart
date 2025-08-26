@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:pinput/pinput.dart';
 import '../../../app_export.dart';
+import '../../../widgets/custom_image_view.dart';
 import '../controllers/otp_controller.dart';
 
 class OtpScreen extends GetWidget<OtpController> {
@@ -9,21 +10,22 @@ class OtpScreen extends GetWidget<OtpController> {
   @override
   Widget build(BuildContext context) {
     final defaultPinTheme = PinTheme(
-      width: 56,
-      height: 56,
+      width: 55,
+      height: 55,
       textStyle: const TextStyle(
         fontSize: 20,
-        color: Color.fromRGBO(30, 60, 87, 1),
+        color: blackColor,
         fontWeight: FontWeight.w600,
       ),
       decoration: BoxDecoration(
+        color: Colors.grey.shade300,
         border: Border.all(color: const Color.fromRGBO(155, 155, 155, 1.0)),
         borderRadius: BorderRadius.circular(12),
       ),
     );
 
     final focusedPinTheme = defaultPinTheme.copyDecorationWith(
-      border: Border.all(color: blueColorDark),
+      border: Border.all(color: grayColor),
       borderRadius: BorderRadius.circular(12),
     );
 
@@ -32,7 +34,7 @@ class OtpScreen extends GetWidget<OtpController> {
         color: const Color.fromRGBO(234, 239, 243, 1),
       ),
     );
-
+    final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -45,34 +47,39 @@ class OtpScreen extends GetWidget<OtpController> {
       ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(24.0),
+          padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const SizedBox(height: 20),
-              // Header
+              // Logo - smaller when keyboard is visible
+              CustomImageView(
+                width: 160,
+                imagePath: ImageConstant.imgLogo,
+              ),
+              const SizedBox(height: 70),
               const Text(
-                'Verify OTP',
+                'Enter OTP',
                 style: TextStyle(
-                  fontSize: 26,
+                  fontSize: 24,
                   fontWeight: FontWeight.bold,
-                  color: Colors.black87,
+                  color: Colors.black,
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
-                'Enter the 6-digit code sent to +91${controller.phoneNumber}',
-                style: const TextStyle(
+              const Text(
+                'We’ve sent you a 6-digit verification code to your mobile number to',
+                textAlign: TextAlign.center,
+                style: TextStyle(
                   fontSize: 16,
                   color: Colors.grey,
                 ),
               ),
-              const SizedBox(height: 40),
+              const SizedBox(height: 32),
               // OTP Input
               Center(
                 child: Pinput(
                   controller: controller.otpController,
-                  length: 6,
+                  length: 4,
                   defaultPinTheme: defaultPinTheme,
                   focusedPinTheme: focusedPinTheme,
                   submittedPinTheme: submittedPinTheme,
@@ -85,15 +92,15 @@ class OtpScreen extends GetWidget<OtpController> {
               // Verify Button
               SizedBox(
                   width: double.infinity,
-                  height: 52,
+                  height: 48,
                   child: Obx(
                     () => ElevatedButton(
                       onPressed: controller.isLoading.value ? null : () => controller.verifyOTP(),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: blueColorDark,
+                        backgroundColor: grayColor,
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(24),
                         ),
                         elevation: 2,
                       ),
@@ -116,7 +123,7 @@ class OtpScreen extends GetWidget<OtpController> {
                     ),
                   )),
 
-              const SizedBox(height: 24),
+              const SizedBox(height: 16),
               // Resend OTP
               Center(
                 child: Obx(
@@ -132,7 +139,7 @@ class OtpScreen extends GetWidget<OtpController> {
                               : const Text(
                                   'Resend OTP',
                                   style: TextStyle(
-                                    color: Colors.blue,
+                                    color: blueColor,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),

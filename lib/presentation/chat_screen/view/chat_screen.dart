@@ -2,8 +2,10 @@ import 'package:talkup/app_export.dart';
 import 'package:talkup/widgets/custom_image_view.dart';
 import '../../../widgets/chat_bubble.dart';
 import '../controllers/chat_controller.dart';
+
 class ChatScreen extends GetWidget<ChatController> {
   const ChatScreen({Key? key}) : super(key: key);
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -14,7 +16,6 @@ class ChatScreen extends GetWidget<ChatController> {
       ],
     );
   }
-
 
   Widget _buildUsageHeader() {
     return Container(
@@ -33,27 +34,37 @@ class ChatScreen extends GetWidget<ChatController> {
                 ),
               )),
           const SizedBox(width: 30),
-           Row(
+          Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               CustomImageView(
                 imagePath: ImageConstant.imShare,
                 height: 24,
+                color: blueColorDark,
               ),
-              const SizedBox(width: 8,),
+              const SizedBox(
+                width: 8,
+              ),
               CustomImageView(
                 imagePath: ImageConstant.imCopy,
                 height: 24,
+                color: blueColorDark,
               ),
-              const SizedBox(width: 8,),
+              const SizedBox(
+                width: 8,
+              ),
               CustomImageView(
                 imagePath: ImageConstant.imDelete,
                 height: 24,
+                color: blueColorDark,
               ),
-              const SizedBox(width: 8,),
+              const SizedBox(
+                width: 8,
+              ),
               CustomImageView(
                 imagePath: ImageConstant.imSan,
                 height: 17,
+                color: blueColorDark,
               ),
             ],
           ),
@@ -61,18 +72,19 @@ class ChatScreen extends GetWidget<ChatController> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
             decoration: BoxDecoration(
-              color: Colors.grey.shade200,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: blackColor,width: 1)
-            ),
-            child:  Row(
+                color: Colors.grey.shade200,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: blackColor, width: 1)),
+            child: Row(
               children: [
                 CustomImageView(
                   imagePath: ImageConstant.imAddMinutes,
                   color: blackColor,
                   height: 15,
                 ),
-                const SizedBox(width: 8,),
+                const SizedBox(
+                  width: 8,
+                ),
                 const Text(
                   'Minutes',
                   style: TextStyle(
@@ -91,6 +103,7 @@ class ChatScreen extends GetWidget<ChatController> {
   Widget _buildChatArea() {
     return Expanded(
       child: Container(
+        color: Colors.grey.shade200,
         padding: const EdgeInsets.symmetric(vertical: 16),
         child: Obx(() => ListView.builder(
               padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -111,12 +124,12 @@ class ChatScreen extends GetWidget<ChatController> {
 
   Widget _buildBottomControlPanel() {
     return Container(
-      padding: const EdgeInsets.only(left: 10,right: 10,bottom: 50),
+      padding: const EdgeInsets.only(left: 10, right: 10, bottom: 50, top: 10),
       color: Colors.white,
       child: Column(
         children: [
           // Microphone Controls
-          Row(
+          /* Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               // Left Microphone (Source Language)
@@ -164,6 +177,74 @@ class ChatScreen extends GetWidget<ChatController> {
                 ),
               )
             ],
+          ),*/
+          // Microphone Controls
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              // Left Microphone (Source Language)
+              GestureDetector(
+                onTap: () => {
+                  //controller.startListening(isSource: true)
+                },
+                child: Container(
+                  width: 60,
+                  height: 60,
+                  margin: const EdgeInsets.only(left: 20),
+                  decoration: const BoxDecoration(
+                    color: Color(0xffd4e4ff),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.mic_none_outlined,
+                    size: 30,
+                    color: blackColor,
+                  ),
+                ),
+              ),
+              // Timer Display
+              const Spacer(),
+              Column(
+                children: [
+                  CustomImageView(
+                    imagePath: ImageConstant.imWatch,
+                    height: 24,
+                  ),
+                  const SizedBox(
+                    height: 5,
+                  ),
+                  Obx(() => Text(
+                        controller.recordingTime.value,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.black87,
+                        ),
+                      )),
+                ],
+              ),
+              const Spacer(),
+              // Right Microphone (Target Language)
+              GestureDetector(
+                onTap: () => {
+                  //controller.startListening(isSource: false)
+                },
+                child: Container(
+                  width: 60,
+                  height: 60,
+                  margin: const EdgeInsets.only(right: 20),
+                  decoration: BoxDecoration(
+                    color: Colors.red.shade400,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.mic,
+                    size: 30,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ],
           ),
           // Language Selection
           Row(
@@ -185,7 +266,7 @@ class ChatScreen extends GetWidget<ChatController> {
                         Obx(() => Text(
                               controller.sourceLanguageName.value,
                               style: const TextStyle(
-                                fontSize: 16,
+                                fontSize: 14,
                                 fontWeight: FontWeight.w500,
                                 color: Colors.black87,
                               ),
@@ -207,13 +288,13 @@ class ChatScreen extends GetWidget<ChatController> {
                       children: [
                         Obx(() => Text(
                               controller.targetLanguageFlag.value,
-                              style: const TextStyle(fontSize: 20),
+                              style: const TextStyle(fontSize: 16),
                             )),
                         const Icon(Icons.arrow_drop_down_outlined),
                         Obx(() => Text(
                               controller.targetLanguageName.value,
                               style: const TextStyle(
-                                fontSize: 16,
+                                fontSize: 14,
                                 fontWeight: FontWeight.w500,
                                 color: Colors.black87,
                               ),
@@ -229,5 +310,4 @@ class ChatScreen extends GetWidget<ChatController> {
       ),
     );
   }
-
 }

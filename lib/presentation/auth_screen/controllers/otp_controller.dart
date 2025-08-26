@@ -48,10 +48,10 @@ class OtpController extends GetxController {
   Future<void> verifyOTP() async {
     String otp = otpController.text.trim();
 
-    if (otp.isEmpty || otp.length != 6) {
+    if (otp.isEmpty || otp.length != 4) {
       Get.snackbar(
         'Error',
-        'Please enter valid 6-digit OTP',
+        'Please enter valid 4-digit OTP',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.red,
         colorText: Colors.white,
