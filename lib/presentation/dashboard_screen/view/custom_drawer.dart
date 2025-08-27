@@ -33,66 +33,64 @@ class CustomDrawer extends GetWidget<DrawerCustomController> {
           end: Alignment.bottomRight,
         ),
       ),
-      child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.only(left: 10,right: 10,top: 2),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Single Obx for entire user profile section
-              Obx(() => Row(
-                    children: [
-                      Container(
-                        width: 50,
-                        height: 50,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 3),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.2),
-                              blurRadius: 10,
-                              offset: const Offset(0, 5),
-                            ),
-                          ],
-                        ),
-                        child: CircleAvatar(
-                          radius: 37,
-                          backgroundImage:
-                              controller.userImage.value.isNotEmpty ? NetworkImage(controller.userImage.value) : null,
-                          backgroundColor: Colors.white,
-                          child: controller.userImage.value.isEmpty
-                              ? Icon(Icons.person, size: 40, color: Colors.grey[600])
-                              : null,
-                        ),
+      child: Padding(
+        padding: const EdgeInsets.only(left: 10,right: 10,top: 40,bottom: 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Single Obx for entire user profile section
+            Obx(() => Row(
+                  children: [
+                    Container(
+                      width: 50,
+                      height: 50,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 3),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.2),
+                            blurRadius: 10,
+                            offset: const Offset(0, 5),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              controller.userName.value,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            Text(
-                              controller.userMobile.value,
-                              style: const TextStyle(
-                                color: Colors.white70,
-                                fontSize: 14,
-                              ),
-                            ),
-                          ],
-                        ),
+                      child: CircleAvatar(
+                        radius: 37,
+                        backgroundImage:
+                            controller.userImage.value.isNotEmpty ? NetworkImage(controller.userImage.value) : null,
+                        backgroundColor: Colors.white,
+                        child: controller.userImage.value.isEmpty
+                            ? Icon(Icons.person, size: 40, color: Colors.grey[600])
+                            : null,
                       ),
-                    ],
-                  )),
-            ],
-          ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            controller.userName.value,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          Text(
+                            controller.userMobile.value,
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                )),
+          ],
         ),
       ),
     );

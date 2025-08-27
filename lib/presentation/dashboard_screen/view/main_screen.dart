@@ -5,6 +5,7 @@ import 'package:talkup/presentation/chat_screen/view/chat_screen.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/image_constant.dart';
 import '../../../widgets/custom_image_view.dart';
+import '../../add_minutes_screen/view/payment_screen.dart';
 import '../controllers/drawer_controller.dart';
 import 'custom_drawer.dart';
 class MainScreen extends GetWidget<DrawerCustomController> {
@@ -84,7 +85,7 @@ class MainScreen extends GetWidget<DrawerCustomController> {
       case 1:
         return const ChatScanScreen();
       case 2:
-        return _buildTranslateScreen();
+        return const PaymentScreen();
       default:
         return const ChatScreen();
     }

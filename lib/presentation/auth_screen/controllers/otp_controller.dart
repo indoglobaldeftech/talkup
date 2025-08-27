@@ -58,7 +58,7 @@ class OtpController extends GetxController {
       );
       return;
     }
-    Get.offAllNamed(AppRoutes.mainScreen);
+    Get.toNamed(AppRoutes.onboarding);
   }
 
   // Resend OTP

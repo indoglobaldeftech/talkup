@@ -1,3 +1,4 @@
+// lib/screens/chat_screen.dart
 import 'package:talkup/app_export.dart';
 import 'package:talkup/widgets/custom_image_view.dart';
 import '../../../widgets/chat_bubble.dart';
@@ -19,83 +20,104 @@ class ChatScreen extends GetWidget<ChatController> {
 
   Widget _buildUsageHeader() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 12),
       color: Colors.white,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.start,
-        children: [
-          const Icon(Icons.access_time, size: 20, color: blueColorDark),
-          const SizedBox(width: 8),
-          Obx(() => Text(
-                '${controller.usedTime.value} used',
-                style: const TextStyle(
-                  fontSize: 16,
-                  color: blueColorDark,
-                ),
-              )),
-          const SizedBox(width: 30),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isSmallScreen = constraints.maxWidth < 400;
+          return Wrap(
+            spacing: isSmallScreen ? 8 : 16,
+            runSpacing: 8,
+            alignment: WrapAlignment.start,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              CustomImageView(
-                imagePath: ImageConstant.imShare,
-                height: 24,
-                color: blueColorDark,
+              // Time section
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.access_time, size: 20, color: blueColorDark),
+                  const SizedBox(width: 8),
+                  Obx(() => Text(
+                    '${controller.usedTime.value} used',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      color: blueColorDark,
+                    ),
+                  )),
+                ],
               ),
-              const SizedBox(
-                width: 8,
+
+              // Action icons
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _buildActionIcon(
+                    ImageConstant.imShare,
+                        () => controller.copyConversation(),
+                  ),
+                  _buildActionIcon(
+                    ImageConstant.imCopy,
+                        () => controller.copyConversation(),
+                  ),
+                  _buildActionIcon(
+                    ImageConstant.imDelete,
+                        () => controller.clearChat(),
+                  ),
+                  _buildActionIcon(
+                    ImageConstant.imSan,
+                        () => controller.refresh(),
+                    height: 17,
+                  ),
+                ],
               ),
-              CustomImageView(
-                imagePath: ImageConstant.imCopy,
-                height: 24,
-                color: blueColorDark,
-              ),
-              const SizedBox(
-                width: 8,
-              ),
-              CustomImageView(
-                imagePath: ImageConstant.imDelete,
-                height: 24,
-                color: blueColorDark,
-              ),
-              const SizedBox(
-                width: 8,
-              ),
-              CustomImageView(
-                imagePath: ImageConstant.imSan,
-                height: 17,
-                color: blueColorDark,
+
+              // Minutes button
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade200,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: blackColor, width: 1),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CustomImageView(
+                      imagePath: ImageConstant.imAddMinutes,
+                      color: blackColor,
+                      height: 15,
+                    ),
+                    const SizedBox(width: 6),
+                    const Text(
+                      'Minutes',
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: Colors.grey,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
-          ),
-          const Spacer(),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
-            decoration: BoxDecoration(
-                color: Colors.grey.shade200,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: blackColor, width: 1)),
-            child: Row(
-              children: [
-                CustomImageView(
-                  imagePath: ImageConstant.imAddMinutes,
-                  color: blackColor,
-                  height: 15,
-                ),
-                const SizedBox(
-                  width: 8,
-                ),
-                const Text(
-                  'Minutes',
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: Colors.grey,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildActionIcon(String imagePath, VoidCallback onTap, {double height = 24}) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(6),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: CustomImageView(
+          imagePath: imagePath,
+          height: height,
+          color: blueColorDark,
+        ),
       ),
     );
   }
@@ -105,209 +127,387 @@ class ChatScreen extends GetWidget<ChatController> {
       child: Container(
         color: Colors.grey.shade200,
         padding: const EdgeInsets.symmetric(vertical: 16),
-        child: Obx(() => ListView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              itemCount: controller.messages.length,
-              itemBuilder: (context, index) {
-                final message = controller.messages[index];
-                return ChatBubble(
-                  message: message.text,
-                  timestamp: message.timestamp,
-                  language: message.language,
-                  isSender: message.isSender,
-                );
-              },
-            )),
+        child: Obx(() {
+          if (controller.messages.isEmpty) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.chat_bubble_outline,
+                    size: 80,
+                    color: Colors.grey.shade400,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Start a conversation',
+                    style: TextStyle(
+                      fontSize: 18,
+                      color: Colors.grey.shade600,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Tap a microphone to begin translating',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Colors.grey.shade500,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }
+
+          return ListView.builder(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            itemCount: controller.messages.length,
+            itemBuilder: (context, index) {
+              final message = controller.messages[index];
+              return ChatBubble(
+                message: message.text,
+                timestamp: message.timestamp,
+                language: message.language,
+                isSender: message.isSender,
+              );
+            },
+          );
+        }),
       ),
     );
   }
 
   Widget _buildBottomControlPanel() {
     return Container(
-      padding: const EdgeInsets.only(left: 10, right: 10, bottom: 50, top: 10),
-      color: Colors.white,
-      child: Column(
-        children: [
-          // Microphone Controls
-          /* Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Left Microphone (Source Language)
-              GestureDetector(
-                onTap: () => {
-                  //controller.startListening(isSource: false)
-                },
-                child: Center(
-                  child: CustomImageView(
-                    imagePath: ImageConstant.imMicOne,
-                    height: 100,
-                  ),
-                ),
-              ),
-              // Timer Display
-              const Spacer(),
-              Column(
-                children: [
-                  CustomImageView(
-                    imagePath: ImageConstant.imWatch,
-                    height: 24,
-                  ),
-                  const SizedBox(height: 5,),
-                  Obx(() => Text(
-                        controller.recordingTime.value,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.black87,
-                        ),
-                      )),
-                ],
-              ),
-              const Spacer(),
-              // Right Microphone (Target Language)
-              GestureDetector(
-                onTap: () => {
-                  //controller.startListening(isSource: false)
-                },
-                child: Center(
-                  child: CustomImageView(
-                    imagePath: ImageConstant.imMicTwo,
-                    height: 100,
-                  ),
-                ),
-              )
-            ],
-          ),*/
-          // Microphone Controls
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Left Microphone (Source Language)
-              GestureDetector(
-                onTap: () => {
-                  //controller.startListening(isSource: true)
-                },
-                child: Container(
-                  width: 60,
-                  height: 60,
-                  margin: const EdgeInsets.only(left: 20),
-                  decoration: const BoxDecoration(
-                    color: Color(0xffd4e4ff),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.mic_none_outlined,
-                    size: 30,
-                    color: blackColor,
-                  ),
-                ),
-              ),
-              // Timer Display
-              const Spacer(),
-              Column(
-                children: [
-                  CustomImageView(
-                    imagePath: ImageConstant.imWatch,
-                    height: 24,
-                  ),
-                  const SizedBox(
-                    height: 5,
-                  ),
-                  Obx(() => Text(
-                        controller.recordingTime.value,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.black87,
-                        ),
-                      )),
-                ],
-              ),
-              const Spacer(),
-              // Right Microphone (Target Language)
-              GestureDetector(
-                onTap: () => {
-                  //controller.startListening(isSource: false)
-                },
-                child: Container(
-                  width: 60,
-                  height: 60,
-                  margin: const EdgeInsets.only(right: 20),
-                  decoration: BoxDecoration(
-                    color: Colors.red.shade400,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.mic,
-                    size: 30,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          // Language Selection
-          Row(
-            children: [
-              // Source Language
-              Expanded(
-                child: GestureDetector(
-                  onTap: () => controller.selectSourceLanguage(),
-                  child: Container(
-                    padding: const EdgeInsets.only(left: 10),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        Obx(() => Text(
-                              controller.sourceLanguageFlag.value,
-                              style: const TextStyle(fontSize: 16),
-                            )),
-                        const Icon(Icons.arrow_drop_down_outlined),
-                        Obx(() => Text(
-                              controller.sourceLanguageName.value,
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                                color: Colors.black87,
-                              ),
-                            )),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 20),
-              // Target Language
-              Expanded(
-                child: GestureDetector(
-                  onTap: () => controller.selectTargetLanguage(),
-                  child: Container(
-                    padding: const EdgeInsets.only(right: 10),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        Obx(() => Text(
-                              controller.targetLanguageFlag.value,
-                              style: const TextStyle(fontSize: 16),
-                            )),
-                        const Icon(Icons.arrow_drop_down_outlined),
-                        Obx(() => Text(
-                              controller.targetLanguageName.value,
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                                color: Colors.black87,
-                              ),
-                            )),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
+      padding: const EdgeInsets.only(left: 10, right: 10, bottom: 50, top: 20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            blurRadius: 10,
+            offset: const Offset(0, -2),
           ),
         ],
       ),
+      child: Column(
+        children: [
+          // Recognition status
+          _buildRecognitionStatus(),
+
+          const SizedBox(height: 16),
+
+          // Microphone Controls
+          _buildMicrophoneControls(),
+
+          const SizedBox(height: 20),
+
+          // Language Selection
+          _buildLanguageSelection(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRecognitionStatus() {
+    return Obx(() {
+      if (controller.isTranslating.value) {
+        return Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Colors.blue.shade50,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: Colors.blue.shade200),
+          ),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  valueColor: AlwaysStoppedAnimation(Colors.blue.shade600),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Translating...',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w500,
+                        color: Colors.blue.shade700,
+                      ),
+                    ),
+                    if (controller.recognizedText.value.isNotEmpty)
+                      Text(
+                        controller.recognizedText.value,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.blue.shade600,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      }
+
+      if (controller.recognizedText.value.isNotEmpty) {
+        return Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Colors.green.shade50,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: Colors.green.shade200),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.mic, color: Colors.green.shade600, size: 20),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  controller.recognizedText.value,
+                  style: TextStyle(
+                    color: Colors.green.shade700,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      }
+
+      return const SizedBox.shrink();
+    });
+  }
+
+  // Update your ChatScreen microphone controls
+  Widget _buildMicrophoneControls() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        // Left Microphone (Source Language) - TOGGLE BUTTON
+        Obx(() => GestureDetector(
+          onTap: () => controller.toggleVoiceRecording(isSource: true),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            width: 80,
+            height: 80,
+            margin: const EdgeInsets.only(left: 20),
+            decoration: BoxDecoration(
+              color: controller.isListeningSource.value
+                  ? Colors.red.shade400
+                  : const Color(0xffd4e4ff),
+              shape: BoxShape.circle,
+              boxShadow: controller.isListeningSource.value ? [
+                BoxShadow(
+                  color: Colors.red.withOpacity(0.3),
+                  blurRadius: 20,
+                  spreadRadius: 5,
+                ),
+              ] : [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.1),
+                  blurRadius: 10,
+                  offset: const Offset(0, 5),
+                ),
+              ],
+            ),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Icon(
+                  controller.isListeningSource.value
+                      ? Icons.stop
+                      : Icons.mic_none_outlined,
+                  size: 30,
+                  color: controller.isListeningSource.value
+                      ? Colors.white
+                      : blackColor,
+                ),
+                if (controller.isListeningSource.value)
+                  Positioned(
+                    bottom: 8,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        'TAP STOP',
+                        style: TextStyle(
+                          fontSize: 8,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.red.shade400,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        )),
+
+        // Timer Display
+        const Spacer(),
+        Column(
+          children: [
+            CustomImageView(
+              imagePath: ImageConstant.imWatch,
+              height: 24,
+            ),
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.grey.shade100,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
+              child: Obx(() => Text(
+                controller.recordingTime.value,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black87,
+                ),
+              )),
+            ),
+          ],
+        ),
+        const Spacer(),
+
+        // Right Microphone (Target Language) - TOGGLE BUTTON
+        Obx(() => GestureDetector(
+          onTap: () => controller.toggleVoiceRecording(isSource: false),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            width: 80,
+            height: 80,
+            margin: const EdgeInsets.only(right: 20),
+            decoration: BoxDecoration(
+              color: controller.isListeningTarget.value
+                  ? Colors.red.shade400
+                  : Colors.red.shade400,
+              shape: BoxShape.circle,
+              boxShadow: controller.isListeningTarget.value ? [
+                BoxShadow(
+                  color: Colors.red.withOpacity(0.3),
+                  blurRadius: 20,
+                  spreadRadius: 5,
+                ),
+              ] : [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.1),
+                  blurRadius: 10,
+                  offset: const Offset(0, 5),
+                ),
+              ],
+            ),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Icon(
+                  controller.isListeningTarget.value
+                      ? Icons.stop
+                      : Icons.mic,
+                  size: 30,
+                  color: Colors.white,
+                ),
+                if (controller.isListeningTarget.value)
+                  Positioned(
+                    bottom: 8,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        'TAP STOP',
+                        style: TextStyle(
+                          fontSize: 8,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.red.shade400,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        )),
+      ],
+    );
+  }
+
+  Widget _buildLanguageSelection() {
+    return Row(
+      children: [
+        // Source Language
+        Expanded(
+          child: GestureDetector(
+            onTap: () => controller.selectSourceLanguage(),
+            child: Container(
+              padding: const EdgeInsets.only(left: 10),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Obx(() => Text(
+                    controller.sourceLanguageFlag.value,
+                    style: const TextStyle(fontSize: 16),
+                  )),
+                  const Icon(Icons.arrow_drop_down_outlined),
+                  Obx(() => Text(
+                    controller.sourceLanguageName.value,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.black87,
+                    ),
+                  )),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 20),
+        // Target Language
+        Expanded(
+          child: GestureDetector(
+            onTap: () => controller.selectTargetLanguage(),
+            child: Container(
+              padding: const EdgeInsets.only(right: 10),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Obx(() => Text(
+                    controller.targetLanguageFlag.value,
+                    style: const TextStyle(fontSize: 16),
+                  )),
+                  const Icon(Icons.arrow_drop_down_outlined),
+                  Obx(() => Text(
+                    controller.targetLanguageName.value,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.black87,
+                    ),
+                  )),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

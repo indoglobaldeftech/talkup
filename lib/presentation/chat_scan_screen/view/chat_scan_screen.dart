@@ -2,6 +2,7 @@ import 'package:talkup/app_export.dart';
 import 'package:talkup/widgets/custom_image_view.dart';
 import '../../../widgets/chat_bubble.dart';
 import '../controllers/chat_scan_controller.dart';
+
 class ChatScanScreen extends GetWidget<ChatScanController> {
   const ChatScanScreen({Key? key}) : super(key: key);
   @override
@@ -188,14 +189,13 @@ class ChatScanScreen extends GetWidget<ChatScanController> {
                   width: 60,
                   height: 60,
                   margin: const EdgeInsets.only(left: 20),
+                  padding: const EdgeInsets.all(12),
                   decoration: const BoxDecoration(
                     color: Color(0xffd4e4ff),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
-                    Icons.document_scanner,
-                    size: 30,
-                    color: blackColor,
+                  child: CustomImageView(
+                    imagePath: ImageConstant.imScanner,
                   ),
                 ),
               ),
@@ -229,15 +229,14 @@ class ChatScanScreen extends GetWidget<ChatScanController> {
                 child: Container(
                   width: 60,
                   height: 60,
+                  padding: const EdgeInsets.all(12),
                   margin: const EdgeInsets.only(right: 20),
                   decoration: BoxDecoration(
                     color: Colors.red.shade400,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
-                    Icons.document_scanner,
-                    size: 30,
-                    color: Colors.white,
+                  child: CustomImageView(
+                    imagePath: ImageConstant.imScanner,
                   ),
                 ),
               ),

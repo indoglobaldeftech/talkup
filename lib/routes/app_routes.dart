@@ -1,11 +1,14 @@
+import 'package:talkup/presentation/add_minutes_screen/bindings/payment_binding.dart';
+import 'package:talkup/presentation/add_minutes_screen/view/payment_screen.dart';
 import 'package:talkup/presentation/chat_screen/bindings/chat_binding.dart';
 import 'package:talkup/presentation/chat_screen/view/chat_screen.dart';
 import 'package:talkup/presentation/dashboard_screen/bindings/drawer_binding.dart';
 import 'package:talkup/presentation/dashboard_screen/view/main_screen.dart';
-
 import '../app_export.dart';
 import '../presentation/auth_screen/bindings/auth_binding.dart';
+import '../presentation/auth_screen/bindings/onboarding_binding.dart';
 import '../presentation/auth_screen/view/login_screen.dart';
+import '../presentation/auth_screen/view/onboarding_screen.dart';
 import '../presentation/auth_screen/view/otp_screen.dart';
 import '../presentation/chat_scan_screen/bindings/chat_scan_binding.dart';
 import '../presentation/chat_scan_screen/view/chat_scan_screen.dart';
@@ -23,6 +26,9 @@ class AppRoutes {
   static const String chatScanScreen = '/chat_scan_screen';
   static const String mainScreen = '/main_screen';
   static const String introScreen = '/intro';
+  static const String payment = '/payment';
+  static const String onboarding = '/onboarding';
+
 
   static List<GetPage> pages = [
     GetPage(
@@ -52,6 +58,11 @@ class AppRoutes {
       ],
     ),
     GetPage(
+      name: onboarding,
+      page: () => const OnboardingScreen(),
+      binding: OnboardingBinding(),
+    ),
+    GetPage(
       name: chatScreen,
       page: () => const ChatScreen(),
       bindings: [
@@ -70,6 +81,12 @@ class AppRoutes {
       page: () =>  MainScreen(),
       bindings: [
         DrawerBinding(),
+      ],
+    ),GetPage(
+      name: payment,
+      page: () =>  const PaymentScreen(),
+      bindings: [
+        PaymentBinding(),
       ],
     )
 

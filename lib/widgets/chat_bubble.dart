@@ -1,16 +1,21 @@
 import 'package:flutter/material.dart';
+
 class ChatBubble extends StatelessWidget {
   final String message;
   final String timestamp;
   final String language;
   final bool isSender;
-  
+  final VoidCallback? onReplay;
+  final bool isTranslated;
+
   const ChatBubble({
     Key? key,
     required this.message,
     required this.timestamp,
     required this.language,
     required this.isSender,
+    this.onReplay,
+    this.isTranslated = false,
   }) : super(key: key);
 
   @override
@@ -51,13 +56,48 @@ class ChatBubble extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            Text(
-              '$language · $timestamp',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w400,
-                color: isSender ? Colors.green.shade600 : Colors.grey.shade600,
-              ),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Expanded(
+                  child: Text(
+                    '$language · $timestamp',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w400,
+                      color: isSender ? Colors.green.shade600 : Colors.grey.shade600,
+                    ),
+                  ),
+                ),
+                if (isTranslated)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: Colors.blue.shade100,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      'Translated',
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: Colors.blue.shade700,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                if (onReplay != null)
+                  GestureDetector(
+                    onTap: onReplay,
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      child: Icon(
+                        Icons.volume_up,
+                        size: 16,
+                        color: isSender ? Colors.green.shade600 : Colors.blue.shade600,
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ],
         ),

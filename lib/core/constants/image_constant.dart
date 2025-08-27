@@ -16,7 +16,10 @@ class ImageConstant {
   static String imShare = '$imagePath/share.svg';
   static String imWatch = '$imagePath/watch.svg';
   static String imSan = '$imagePath/scan.svg';
+  static String imScanner = '$imagePath/scanner.svg';
   static String imAddMinutes = '$imagePath/add_minutes.svg';
+  static String imTwoMicPNG = '$imagePath/two_mic.png';
+  static String imTwoScannerPNG = '$imagePath/two_scanner.png';
 
 
 

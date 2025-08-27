@@ -74,6 +74,10 @@ dependencies:
   crypto:
   country_picker:
   gradient_borders:
+  google_fonts:
+  speech_to_text: ^7.3.0
+  flutter_tts:
+  translator:
 
 dev_dependencies:
   flutter_test:
