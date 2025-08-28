@@ -6,6 +6,7 @@ import '../controllers/chat_controller.dart';
 
 class ChatScreen extends GetWidget<ChatController> {
   const ChatScreen({Key? key}) : super(key: key);
+  static final ScrollController _scrollController = ScrollController();
 
   @override
   Widget build(BuildContext context) {
@@ -122,7 +123,7 @@ class ChatScreen extends GetWidget<ChatController> {
     );
   }
 
-  Widget _buildChatArea() {
+  /*Widget _buildChatArea() {
     return Expanded(
       child: Container(
         color: Colors.grey.shade200,
@@ -176,6 +177,82 @@ class ChatScreen extends GetWidget<ChatController> {
         }),
       ),
     );
+  }*/
+  Widget _buildChatArea() {
+    return Expanded(
+      child: Container(
+        color: Colors.grey.shade200,
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        child: Obx(() {
+          // Auto-scroll to bottom when messages update
+          if (controller.messages.isNotEmpty) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              _scrollToBottom();
+            });
+          }
+
+          if (controller.messages.isEmpty) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.chat_bubble_outline,
+                    size: 80,
+                    color: Colors.grey.shade400,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Start a conversation',
+                    style: TextStyle(
+                      fontSize: 18,
+                      color: Colors.grey.shade600,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Tap a microphone to begin translating',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Colors.grey.shade500,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }
+
+          return ListView.builder(
+            controller: _scrollController,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            itemCount: controller.messages.length,
+            itemBuilder: (context, index) {
+              final message = controller.messages[index];
+              return ChatBubble(
+                message: message.text,
+                timestamp: message.timestamp,
+                language: message.language,
+                isSender: message.isSender,
+              );
+            },
+          );
+        }),
+      ),
+    );
+  }
+
+  // Method to scroll to bottom of chat
+  void _scrollToBottom() {
+    if (_scrollController.hasClients) {
+      Future.delayed(const Duration(milliseconds: 100), () {
+        _scrollController.animateTo(
+          _scrollController.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        );
+      });
+    }
   }
 
   Widget _buildBottomControlPanel() {
