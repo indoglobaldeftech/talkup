@@ -79,7 +79,7 @@ class OtpScreen extends GetWidget<OtpController> {
               Center(
                 child: Pinput(
                   controller: controller.otpController,
-                  length: 4,
+                  length: 6,
                   defaultPinTheme: defaultPinTheme,
                   focusedPinTheme: focusedPinTheme,
                   submittedPinTheme: submittedPinTheme,

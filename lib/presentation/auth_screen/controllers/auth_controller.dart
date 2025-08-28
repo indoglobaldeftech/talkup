@@ -3,7 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:talkup/app_export.dart';
 
+import '../services/firebase_auth_service.dart';
+
 class AuthController extends GetxController {
+  final FirebaseAuthService _authService = Get.find<FirebaseAuthService>();
+
   final TextEditingController phoneController = TextEditingController();
   final RxBool isLoading = false.obs;
   final RxString phoneNumber = ''.obs;
@@ -33,7 +37,7 @@ class AuthController extends GetxController {
         'Error',
         'Please enter phone number',
         snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red,
+        backgroundColor: Colors.red.shade200,
         colorText: Colors.white,
       );
       return false;
@@ -44,20 +48,34 @@ class AuthController extends GetxController {
         'Error',
         'Please enter valid 10-digit phone number',
         snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red,
+        backgroundColor: Colors.red.shade200,
         colorText: Colors.white,
       );
       return false;
     }
-
     return true;
   }
 
   // Send OTP
   Future<void> sendOTP() async {
-    String phone = phoneController.text.trim();
-    if (!validatePhoneNumber(phone)) return;
-    Get.toNamed(AppRoutes.otpScreen, arguments: phone);
+    isLoading.value = true;
+    String phone =  phoneController.text.trim();
+      if (!validatePhoneNumber(phone)) return;
+       String countryCodePhone = "${selectedCountryCode.value}$phone"; // "91"
+      _authService.sendOTP(phoneNumber: countryCodePhone, onCodeSent: (p0) {
+        isLoading.value = false;
+        Get.toNamed(AppRoutes.otpScreen, arguments: countryCodePhone);
+      }, onError: (p0) {
+        isLoading.value = false;
+        Get.snackbar(
+          'Error',
+          p0,
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.red.shade200,
+          colorText: Colors.white,
+        );
+      },);
+
   }
 
   // Show country picker dialog:

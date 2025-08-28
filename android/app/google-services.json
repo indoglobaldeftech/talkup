@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "94904249114",
-    "project_id": "boozeout-57e5c",
-    "storage_bucket": "boozeout-57e5c.firebasestorage.app"
+    "project_number": "82819272391",
+    "project_id": "talkup-9ff80",
+    "storage_bucket": "talkup-9ff80.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:94904249114:android:8d2269eb18d0b34bab1aa3",
+        "mobilesdk_app_id": "1:82819272391:android:e1640cc3a976b1f133f8e2",
         "android_client_info": {
           "package_name": "com.talkup.voice"
         }
@@ -15,26 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyCfDEoysXSFjwu0awchJb_4LuOuJTF5Oic"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": []
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:94904249114:android:7bb872caafc9fa8bab1aa3",
-        "android_client_info": {
-          "package_name": "com.talkup.voice"
-        }
-      },
-      "oauth_client": [],
-      "api_key": [
-        {
-          "current_key": "AIzaSyCfDEoysXSFjwu0awchJb_4LuOuJTF5Oic"
+          "current_key": "AIzaSyBBmY9P8uo9m3SrlK32UviP21UBnZ41ZRw"
         }
       ],
       "services": {

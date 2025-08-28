@@ -9,9 +9,7 @@ class LoginScreen extends GetWidget<AuthController> {
 
   @override
   Widget build(BuildContext context) {
-    final AuthController controller = Get.find<AuthController>();
     final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
-
     return Scaffold(
       backgroundColor: Colors.white,
       resizeToAvoidBottomInset: true,
@@ -82,7 +80,7 @@ class LoginScreen extends GetWidget<AuthController> {
                           const SizedBox(height: 32),
 
                           // Send OTP Button
-                          Obx(() => Container(
+                          Container(
                             width: double.infinity,
                             height: 48,
                             decoration: BoxDecoration(
@@ -104,7 +102,7 @@ class LoginScreen extends GetWidget<AuthController> {
                                 ),
                               ],
                             ),
-                            child: ElevatedButton(
+                            child: Obx(() => ElevatedButton(
                               onPressed: controller.isLoading.value ? null : () => controller.sendOTP(),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.transparent, // Make background transparent
@@ -131,8 +129,8 @@ class LoginScreen extends GetWidget<AuthController> {
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
-                            ),
-                          )),
+                            )),
+                          ),
                           SizedBox(height: 10,),
                           Text(
                             'We will send an SMS with a one-time code. Carrier rates may apply.',

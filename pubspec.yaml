@@ -57,6 +57,8 @@ dependencies:
   dots_indicator:
   firebase_messaging:
   firebase_core: ^4.0.0
+  firebase_auth:
+  cloud_firestore:
   flutter_local_notifications:
   dio:
   flutter_downloader:

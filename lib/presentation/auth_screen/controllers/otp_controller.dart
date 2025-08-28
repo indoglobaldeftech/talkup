@@ -3,9 +3,14 @@ import 'package:get/get.dart';
 import 'dart:convert';
 import 'dart:async';
 
+import '../../../core/utils/comman_utils.dart';
+import '../../../core/utils/debug_helper.dart';
 import '../../../routes/app_routes.dart';
+import '../services/firebase_auth_service.dart';
 
 class OtpController extends GetxController {
+  final FirebaseAuthService _authService = Get.find<FirebaseAuthService>();
+
   final TextEditingController otpController = TextEditingController();
   final RxBool isLoading = false.obs;
   final RxBool isResending = false.obs;
@@ -33,7 +38,6 @@ class OtpController extends GetxController {
   void startCountdown() {
     canResend.value = false;
     countdown.value = 60;
-
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (countdown.value > 0) {
         countdown.value--;
@@ -46,24 +50,64 @@ class OtpController extends GetxController {
 
   // Verify OTP
   Future<void> verifyOTP() async {
+    isLoading.value = false;
     String otp = otpController.text.trim();
-
-    if (otp.isEmpty || otp.length != 4) {
+    try {
+      if (otp.isEmpty || otp.length != 6) {
+        Get.snackbar(
+          'Error',
+          'Please enter valid 4-digit OTP',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+        );
+        return;
+      }
+      _authService.verifyOTP(
+        otp: otp,
+        onSuccess: (user) {
+          // User data has been automatically saved to Firestore
+          /*printDataLog(key: "Message",value: '✅ OTP verified and user data saved to Firestore');
+          printDataLog(key: "User UID",value: '${user.uid}');
+          printDataLog(key: "User Phone",value: '${user.phoneNumber}');
+          Get.toNamed(AppRoutes.onboarding);*/
+          // Debug user data
+          FirestoreDebugHelper.debugUserData(user);
+          // Show success message
+          Get.snackbar('Success', 'Account created and data saved!');
+          Get.toNamed(AppRoutes.onboarding);
+        },
+        onError: (error) {
+          Get.snackbar(
+            'Error',
+            error,
+            snackPosition: SnackPosition.BOTTOM,
+            backgroundColor: Colors.red.shade200,
+            colorText: Colors.white,
+          );
+        },
+      );
+    } catch (e) {
       Get.snackbar(
         'Error',
-        'Please enter valid 4-digit OTP',
+        e.toString(),
         snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red,
+        backgroundColor: Colors.red.shade200,
         colorText: Colors.white,
       );
-      return;
+    } finally {
+      isLoading.value = false;
     }
-    Get.toNamed(AppRoutes.onboarding);
   }
 
   // Resend OTP
   Future<void> resendOTP() async {
     if (!canResend.value) return;
+    startCountdown();
+    _authService.resendOTP(phoneNumber: phoneNumber, onCodeSent: (p0) {
 
+    }, onError: (p0) {
+
+    },);
   }
 }
