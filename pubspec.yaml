@@ -80,6 +80,7 @@ dependencies:
   speech_to_text: ^7.3.0
   flutter_tts:
   translator:
+  google_mlkit_text_recognition:
 
 dev_dependencies:
   flutter_test:

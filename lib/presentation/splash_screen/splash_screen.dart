@@ -1,4 +1,3 @@
-// lib/screens/splash_screen.dart
 import '../../app_export.dart';
 import '../../widgets/custom_image_view.dart';
 import 'controller/splash_controller.dart';
