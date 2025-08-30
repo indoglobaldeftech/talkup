@@ -1,33 +1,23 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
+import 'package:talkup/app_export.dart';
 import '../model/user_model.dart';
 import 'firestore_service.dart';
 
 class FirebaseAuthService extends GetxService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
-  late FirestoreService _firestoreService;
-
   // Observable current user
   final Rx<UserModel?> currentUser = Rx<UserModel?>(null);
   final RxBool isLoading = false.obs;
   final RxString verificationId = ''.obs;
-
+  final FirestoreService _firestoreService = Get.find<FirestoreService>();
   @override
   void onInit() {
     super.onInit();
-    // Listen to auth state changes
-    try {
-      _firestoreService = Get.find<FirestoreService>();
-      print('✅ FirestoreService found successfully');
-    } catch (e) {
-      print('❌ FirestoreService not found: $e');
-      // Create a fallback instance
-      _firestoreService = FirestoreService();
-    }
     _auth.authStateChanges().listen((User? firebaseUser) {
+      printDataLog(key: "FirebaseStatus: " , value: firebaseUser!.uid);
       if (firebaseUser != null) {
         currentUser.value = UserModel.fromFirebaseUser(firebaseUser);
-        _firestoreService.saveUserData(currentUser.value!);
       } else {
         currentUser.value = null;
       }
@@ -163,6 +153,11 @@ class FirebaseAuthService extends GetxService {
   /// Get current Firebase user
   User? get firebaseUser => _auth.currentUser;
 
+  /// Get userBy UUID
+  Future<UserModel?> getUser(String uuid){
+   return _firestoreService.getUserData(uuid);
+  }
+
   /// Resend OTP
   Future<bool> resendOTP({
     required String phoneNumber,
@@ -175,6 +170,23 @@ class FirebaseAuthService extends GetxService {
       onError: onError,
     );
   }
+
+  // Method 2: Direct check
+  bool checkAuthStatus() {
+    if (_auth.currentUser != null) {
+      print('✅ User is logged in');
+      return true;
+    } else {
+      print('❌ User is NOT logged in');
+      return false;
+    }
+  }
+
+
+
+
+
+
 
   /// Get user-friendly error message
   String _getErrorMessage(FirebaseAuthException e) {

@@ -1,22 +1,20 @@
 import '../../../app_export.dart';
-
+import '../../auth_screen/services/firebase_auth_service.dart';
 class SplashController extends GetxController {
   final prefs = Get.find<PrefUtils>();
+  final FirebaseAuthService _authService = Get.find<FirebaseAuthService>();
   @override
   void onReady() {
     Future.delayed(const Duration(milliseconds: 2000), () {
-      /* if(prefs.getBool(hasSeenIntro) != null && prefs.getBool(hasSeenIntro)! ){
+      if (_authService.isSignedIn) {
         Get.toNamed(
-          AppRoutes.introScreen, // use login screen
+          AppRoutes.mainScreen, // use login screen
         );
-      }else{
+      } else {
         Get.toNamed(
-          AppRoutes.introScreen, // use intro screen
+          AppRoutes.loginScreen, // use intro screen
         );
-      } */
-      Get.toNamed(
-        AppRoutes.loginScreen, // use intro screen
-      );
+      }
     });
   }
 }

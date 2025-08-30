@@ -1,4 +1,4 @@
-// lib/models/user_model.dart (Enhanced version)
+// lib/models/user_model.dart (Enhanced with totalMinutes and remainingMinutes)
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -16,6 +16,8 @@ class UserModel {
   final int totalTranslations;
   final int minutesUsed;
   final String status;
+  final int totalMinutes;        // NEW: Total minutes purchased/allocated
+  final int remainingMinutes;    // NEW: Remaining minutes available
 
   UserModel({
     required this.uid,
@@ -31,6 +33,8 @@ class UserModel {
     this.totalTranslations = 0,
     this.minutesUsed = 0,
     this.status = 'active',
+    this.totalMinutes = 5,          // Default 5 minutes for new users
+    this.remainingMinutes = 5,      // Default 5 minutes remaining
   });
 
   /// Create UserModel from Firebase User with error handling
@@ -53,6 +57,8 @@ class UserModel {
           'autoTTS': true,
           'notifications': true,
         },
+        totalMinutes: 5,        // Give new users 5 free minutes
+        remainingMinutes: 5,    // 5 minutes remaining initially
       );
     } catch (e) {
       print('❌ Error creating UserModel from Firebase User: $e');
@@ -63,6 +69,8 @@ class UserModel {
         phoneNumber: firebaseUser.phoneNumber ?? '',
         createdAt: DateTime.now(),
         lastLoginAt: DateTime.now(),
+        totalMinutes: 5,        // Default even in error case
+        remainingMinutes: 5,    // Default even in error case
       );
     }
   }
@@ -89,6 +97,8 @@ class UserModel {
         'totalTranslations': totalTranslations,
         'minutesUsed': minutesUsed,
         'status': status,
+        'totalMinutes': totalMinutes,        // Add to Firestore
+        'remainingMinutes': remainingMinutes, // Add to Firestore
         'updatedAt': FieldValue.serverTimestamp(),
       };
     } catch (e) {
@@ -98,6 +108,8 @@ class UserModel {
       return {
         'uid': uid,
         'phoneNumber': phoneNumber,
+        'totalMinutes': totalMinutes,        // Include in fallback
+        'remainingMinutes': remainingMinutes, // Include in fallback
         'createdAt': FieldValue.serverTimestamp(),
         'updatedAt': FieldValue.serverTimestamp(),
       };
@@ -133,6 +145,8 @@ class UserModel {
         totalTranslations: data['totalTranslations'] ?? 0,
         minutesUsed: data['minutesUsed'] ?? 0,
         status: data['status'] ?? 'active',
+        totalMinutes: data['totalMinutes'] ?? 5,          // Read from Firestore
+        remainingMinutes: data['remainingMinutes'] ?? 5,  // Read from Firestore
       );
     } catch (e) {
       print('❌ Error creating UserModel from Firestore: $e');
@@ -144,8 +158,47 @@ class UserModel {
         phoneNumber: '',
         createdAt: now,
         lastLoginAt: now,
+        totalMinutes: 5,        // Default in error case
+        remainingMinutes: 5,    // Default in error case
       );
     }
+  }
+
+  /// Copy with method for immutable updates
+  UserModel copyWith({
+    String? uid,
+    String? phoneNumber,
+    String? displayName,
+    String? email,
+    DateTime? createdAt,
+    DateTime? lastLoginAt,
+    bool? isEmailVerified,
+    bool? isPhoneVerified,
+    String? profilePictureUrl,
+    Map<String, dynamic>? preferences,
+    int? totalTranslations,
+    int? minutesUsed,
+    String? status,
+    int? totalMinutes,        // NEW: Support updates to totalMinutes
+    int? remainingMinutes,    // NEW: Support updates to remainingMinutes
+  }) {
+    return UserModel(
+      uid: uid ?? this.uid,
+      phoneNumber: phoneNumber ?? this.phoneNumber,
+      displayName: displayName ?? this.displayName,
+      email: email ?? this.email,
+      createdAt: createdAt ?? this.createdAt,
+      lastLoginAt: lastLoginAt ?? DateTime.now(), // Update last login when copying
+      isEmailVerified: isEmailVerified ?? this.isEmailVerified,
+      isPhoneVerified: isPhoneVerified ?? this.isPhoneVerified,
+      profilePictureUrl: profilePictureUrl ?? this.profilePictureUrl,
+      preferences: preferences ?? this.preferences,
+      totalTranslations: totalTranslations ?? this.totalTranslations,
+      minutesUsed: minutesUsed ?? this.minutesUsed,
+      status: status ?? this.status,
+      totalMinutes: totalMinutes ?? this.totalMinutes,
+      remainingMinutes: remainingMinutes ?? this.remainingMinutes,
+    );
   }
 
   /// Helper method to parse Timestamp safely
@@ -163,8 +216,54 @@ class UserModel {
     }
   }
 
+  /// Helper methods for minutes management
+
+  /// Check if user has enough minutes for operation
+  bool hasMinutes(int requiredMinutes) {
+    return remainingMinutes >= requiredMinutes;
+  }
+
+  /// Get formatted remaining time
+  String get formattedRemainingTime {
+    final hours = remainingMinutes ~/ 60;
+    final minutes = remainingMinutes % 60;
+
+    if (hours > 0) {
+      return '${hours}h ${minutes}m';
+    } else {
+      return '${minutes}m';
+    }
+  }
+
+  /// Get percentage of minutes used
+  double get minutesUsedPercentage {
+    if (totalMinutes == 0) return 0.0;
+    return (totalMinutes - remainingMinutes) / totalMinutes;
+  }
+
+  /// Check if user is running low on minutes (less than 20%)
+  bool get isLowOnMinutes {
+    return remainingMinutes <= (totalMinutes * 0.2);
+  }
+
+  /// Check if user is out of minutes
+  bool get isOutOfMinutes {
+    return remainingMinutes <= 0;
+  }
+
   @override
   String toString() {
-    return 'UserModel(uid: $uid, phoneNumber: $phoneNumber, displayName: $displayName)';
+    return 'UserModel(uid: $uid, phoneNumber: $phoneNumber, displayName: $displayName, '
+        'totalMinutes: $totalMinutes, remainingMinutes: $remainingMinutes, '
+        'totalTranslations: $totalTranslations)';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is UserModel && other.uid == uid;
+  }
+
+  @override
+  int get hashCode => uid.hashCode;
 }

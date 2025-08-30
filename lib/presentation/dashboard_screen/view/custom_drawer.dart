@@ -34,7 +34,7 @@ class CustomDrawer extends GetWidget<DrawerCustomController> {
         ),
       ),
       child: Padding(
-        padding: const EdgeInsets.only(left: 10,right: 10,top: 40,bottom: 10),
+        padding: const EdgeInsets.only(left: 10, right: 10, top: 40, bottom: 10),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -105,9 +105,16 @@ class CustomDrawer extends GetWidget<DrawerCustomController> {
         final item = controller.menuItems[index];
         final isSelected = controller.selectedIndex.value == index;
         return GestureDetector(
-          onTap: () => controller.selectMenuItem(index),
+          onTap: () {
+            if (index != 9) {
+              controller.selectMenuItem(index);
+            } else {
+              Get.back();
+              showLogout();
+            }
+          },
           child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 12,vertical: 8),
+            margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
@@ -116,7 +123,9 @@ class CustomDrawer extends GetWidget<DrawerCustomController> {
                   color: isSelected ? blackColor : Colors.grey[600],
                   size: 20,
                 ),
-                const SizedBox(width: 8,),
+                const SizedBox(
+                  width: 8,
+                ),
                 Text(
                   item['title'],
                   style: TextStyle(
@@ -127,34 +136,43 @@ class CustomDrawer extends GetWidget<DrawerCustomController> {
                 )
               ],
             ),
-            /*child:  ListTile(
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 10,
-              ),
-              leading: Icon(
-                item['icon'],
-                color: isSelected ? Colors.white : Colors.grey[600],
-                size: 24,
-              ),
-              title: Text(
-                item['title'],
-                style: TextStyle(
-                  color: isSelected ? Colors.white : Colors.grey[800],
-                  fontSize: 16,
-                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                ),
-              ),
-              selected: isSelected,
-              selectedTileColor: const Color(0xff2c2e56),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-              onTap: () => controller.selectMenuItem(index),
-            ),*/
           ),
         );
       },
     );
+  }
+
+  static void showLogout() {
+    Get.dialog(
+      AlertDialog(
+        title: const Text('Logout'),
+        content: const Text('Are you sure you want to log out?'),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Get.back(); // Close dialog
+              _performLogout();
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Logout'),
+          ),
+        ],
+      ),
+      barrierDismissible: false,
+    );
+  }
+
+  /// Logout action
+  static void _performLogout() {
+    // Add your logout logic here
+    Get.offAllNamed(AppRoutes.loginScreen);
   }
 
   Widget _buildFooter() {

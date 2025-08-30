@@ -8,77 +8,82 @@ import '../../../widgets/custom_image_view.dart';
 import '../../add_minutes_screen/view/payment_screen.dart';
 import '../controllers/drawer_controller.dart';
 import 'custom_drawer.dart';
+
 class MainScreen extends GetWidget<DrawerCustomController> {
-   MainScreen({Key? key}) : super(key: key);
+  MainScreen({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.grey.shade50,
       appBar: _buildAppBar(),
-      drawer:  const CustomDrawer(),
-      body:Obx(() => _getSelectedScreen(controller.selectedIndex.value)), // ✅ Now works
+      drawer: const CustomDrawer(),
+      body: Obx(() => _getSelectedScreen(controller.selectedIndex.value)), // ✅ Now works
     );
   }
 
-   PreferredSizeWidget _buildAppBar() {
-     return AppBar(
-       backgroundColor: Colors.white,
-       elevation: 1,
-       leading: Builder(
-         builder: (BuildContext context) => IconButton(
-           icon: const Icon(Icons.menu, color: Colors.black87),
-           onPressed: () => Scaffold.of(context).openDrawer(), // Now works correctly
-         ),
-       ),
-       title: Row(
-         mainAxisAlignment: MainAxisAlignment.center,
-         children: [
-           CustomImageView(
-             width: 100,
-             imagePath: ImageConstant.imgLogo,
-           ),
-         ],
-       ),
-       actions: [
-         Stack(
-           children: [
-             IconButton(
-               icon:  const Icon(Icons.notifications_none, color: blueColorDark,size: 28,),
-               onPressed: () => {},
-             ),
-             Positioned(
-               right: 8,
-               top: 8,
-               child: Container(
-                 padding: const EdgeInsets.all(2),
-                 decoration: BoxDecoration(
-                   color: Colors.red,
-                   borderRadius: BorderRadius.circular(10),
-                 ),
-                 constraints: const BoxConstraints(
-                   minWidth: 16,
-                   minHeight: 16,
-                 ),
-                 child: const Text(
-                   '1',
-                   style: TextStyle(
-                     color: Colors.white,
-                     fontSize: 10,
-                     fontWeight: FontWeight.bold,
-                   ),
-                   textAlign: TextAlign.center,
-                 ),
-               ),
-             ),
-           ],
-         ),
-       ],
-     );
-   }
+  PreferredSizeWidget _buildAppBar() {
+    return AppBar(
+      backgroundColor: Colors.white,
+      elevation: 1,
+      leading: Builder(
+        builder: (BuildContext context) => IconButton(
+          icon: const Icon(Icons.menu, color: Colors.black87),
+          onPressed: () => Scaffold.of(context).openDrawer(), // Now works correctly
+        ),
+      ),
+      title: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          CustomImageView(
+            width: 100,
+            imagePath: ImageConstant.imgLogo,
+          ),
+        ],
+      ),
+      actions: [
+        Stack(
+          children: [
+            IconButton(
+              icon: const Icon(
+                Icons.notifications_none,
+                color: blueColorDark,
+                size: 28,
+              ),
+              onPressed: () => {},
+            ),
+            Positioned(
+              right: 8,
+              top: 8,
+              child: Container(
+                padding: const EdgeInsets.all(2),
+                decoration: BoxDecoration(
+                  color: Colors.red,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                constraints: const BoxConstraints(
+                  minWidth: 16,
+                  minHeight: 16,
+                ),
+                child: const Text(
+                  '1',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
 
+  Widget _getSelectedScreen(int index) {
 
-   Widget _getSelectedScreen(int index) {
     switch (index) {
       case 0:
         return const ChatScreen();
@@ -90,6 +95,34 @@ class MainScreen extends GetWidget<DrawerCustomController> {
         return const ChatScreen();
     }
   }
+
+  static void showSimpleLogout() {
+    Get.dialog(
+      AlertDialog(
+        title: const Text('Logout'),
+        content: const Text('Are you sure you want to log out?'),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Get.back(); // Close dialog
+              //_performLogout();
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Logout'),
+          ),
+        ],
+      ),
+      barrierDismissible: false,
+    );
+  }
+
 
 
   Widget _buildChatHistoryScreen() {

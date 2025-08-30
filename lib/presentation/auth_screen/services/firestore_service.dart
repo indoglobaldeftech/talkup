@@ -4,6 +4,7 @@ import '../model/user_model.dart';
 
 class FirestoreService extends GetxService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
   /// Save user data to Firestore
   Future<bool> saveUserData(UserModel user) async {
     try {
@@ -18,6 +19,7 @@ class FirestoreService extends GetxService {
       return false;
     }
   }
+
   /// Get user data from Firestore
   Future<UserModel?> getUserData(String uid) async {
     try {
@@ -117,6 +119,80 @@ class FirestoreService extends GetxService {
     } catch (e) {
       print('❌ Error searching users: $e');
       return [];
+    }
+  }
+
+  /// Save data with auto-generated ID
+  Future<String?> saveDataSimple({
+    required String collection,
+    required Map<String, dynamic> data,
+  }) async {
+    try {
+      // Add timestamp
+      data['createdAt'] = FieldValue.serverTimestamp();
+      data['updatedAt'] = FieldValue.serverTimestamp();
+
+      DocumentReference docRef = await _firestore
+          .collection(collection)
+          .add(data);
+
+      print('✅ Data saved with ID: ${docRef.id}');
+      return docRef.id;
+    } catch (e) {
+      print('❌ Error saving data: $e');
+      return null;
+    }
+  }
+
+  /// Update user minutes after purchase
+  Future<bool> addMinutesToUser(String uid, int minutesToAdd) async {
+    try {
+      await _firestore.collection('users').doc(uid).update({
+        'totalMinutes': FieldValue.increment(minutesToAdd),
+        'remainingMinutes': FieldValue.increment(minutesToAdd),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+
+      print('✅ Added $minutesToAdd minutes to user $uid');
+      return true;
+    } catch (e) {
+      print('❌ Error adding minutes to user: $e');
+      return false;
+    }
+  }
+
+  /// Update remaining minutes after usage
+  Future<bool> updateRemainingMinutes(String uid, int minutesUsed) async {
+    try {
+      await _firestore.collection('users').doc(uid).update({
+        'remainingMinutes': FieldValue.increment(-minutesUsed),
+        'minutesUsed': FieldValue.increment(minutesUsed),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+
+      print('✅ Deducted $minutesUsed minutes from user $uid');
+      return true;
+    } catch (e) {
+      print('❌ Error updating remaining minutes: $e');
+      return false;
+    }
+  }
+
+  /// Reset user minutes (admin function)
+  Future<bool> resetUserMinutes(String uid, int newTotal) async {
+    try {
+      await _firestore.collection('users').doc(uid).update({
+        'totalMinutes': newTotal,
+        'remainingMinutes': newTotal,
+        'minutesUsed': 0,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+
+      print('✅ Reset user $uid minutes to $newTotal');
+      return true;
+    } catch (e) {
+      print('❌ Error resetting user minutes: $e');
+      return false;
     }
   }
 }

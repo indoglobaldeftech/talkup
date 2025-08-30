@@ -1,4 +1,3 @@
-// lib/controllers/chat_controller.dart
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:speech_to_text/speech_to_text.dart';
@@ -6,17 +5,19 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:talkup/app_export.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'dart:async';
+import '../../auth_screen/services/firebase_auth_service.dart';
+import '../../dashboard_screen/controllers/drawer_controller.dart';
 import '../model/chat_message.dart';
 import '../services/google_translate_service.dart';
 
 class ChatController extends GetxController {
   // Google Cloud Translation API Service
   late GoogleTranslateService _googleTranslateService;
-
+  final FirebaseAuthService authService = Get.find<FirebaseAuthService>();
+  final prefs = Get.find<PrefUtils>();
   // Services
   late SpeechToText _speechToText;
   late FlutterTts _flutterTts;
-
   // API Key (Store securely in production)
   static const String GOOGLE_TRANSLATE_API_KEY = 'AIzaSyDuRcQnzuT_9bLzGlHCxp3hKL4WM_aoShc';
 
@@ -36,8 +37,8 @@ class ChatController extends GetxController {
   final RxString detectedLanguage = ''.obs;
 
   // Minutes Management
-  final RxInt totalMinutes = 5.obs;
-  final RxInt remainingMinutes = 5.obs;
+  final RxInt totalMinutes = 1.obs;
+  final RxInt remainingMinutes = 1.obs;
   final RxInt usedMinutesCount = 0.obs;
   final RxBool isVoiceActive = false.obs;
 
@@ -68,17 +69,15 @@ class ChatController extends GetxController {
     _initializeServices();
     _loadWelcomeMessage();
     _setupRecordingTimeListener();
+    loadUserdata();
   }
 
   Future<void> _initializeServices() async {
     // Initialize Google Cloud Translation API Service
     _googleTranslateService = GoogleTranslateService(apiKey: GOOGLE_TRANSLATE_API_KEY);
-
     _speechToText = SpeechToText();
     _flutterTts = FlutterTts();
-
     await _requestPermissions();
-
     try {
       await _speechToText.initialize();
       await _initializeTTS();
@@ -98,14 +97,14 @@ class ChatController extends GetxController {
         sourceLanguage: 'en',
       );
       printDataLog(key: "Google Translate API Test", value: "Success: ${response.translatedText}");
-      Get.snackbar(
+      /*Get.snackbar(
         'Google Cloud Translation API',
         'Connected successfully! Translation confidence: ${response.confidence?.toStringAsFixed(2) ?? 'N/A'}',
         snackPosition: SnackPosition.TOP,
         duration: const Duration(seconds: 2),
         backgroundColor: Colors.green.withOpacity(0.8),
         colorText: Colors.white,
-      );
+      );*/
     } catch (e) {
       printDataLog(key: "Google Translate API Test Error", value: e.toString());
       Get.snackbar(
@@ -146,7 +145,7 @@ class ChatController extends GetxController {
     remainingMinutes.value = (totalMinutes.value - totalUsedMinutes).clamp(0, totalMinutes.value);
 
     if (remainingMinutes.value <= 0 && !_isDialogOpen && isVoiceActive.value) {
-      _onTimeUp();
+      _showNoMinutesDialog();
     }
   }
 
@@ -251,7 +250,6 @@ class ChatController extends GetxController {
 
     try {
       printDataLog(key: "Google Cloud Translate", value: "Translating: $text from $fromLanguage to $toLanguage");
-
       // Use Google Cloud Translation API
       final response = await _googleTranslateService.translateText(
         text: text,
@@ -282,7 +280,6 @@ class ChatController extends GetxController {
   // AUTO-DETECT LANGUAGE USING GOOGLE CLOUD TRANSLATION API
   Future<String> detectLanguageWithGoogleCloud(String text) async {
     if (text.trim().isEmpty) return 'en';
-
     try {
       final detection = await _googleTranslateService.detectLanguage(text);
       detectedLanguage.value = detection.language;
@@ -466,14 +463,14 @@ class ChatController extends GetxController {
         await _speakTranslation(translatedText, targetCode);
 
         // Show success feedback with confidence score
-        Get.snackbar(
+        /*Get.snackbar(
           'Google Cloud Translation Success',
           '$sourceName → $targetName (Confidence: ${(translationConfidence.value * 100).toStringAsFixed(1)}%)',
           snackPosition: SnackPosition.TOP,
           duration: const Duration(seconds: 2),
           backgroundColor: Colors.blue.withOpacity(0.8),
           colorText: Colors.white,
-        );
+        );*/
       } else {
         // Show error message in chat
         final errorMessage = ChatMessage(
@@ -539,7 +536,7 @@ class ChatController extends GetxController {
         // Speak translation
         await _speakTranslation(translatedText, targetLanguageCode.value);
 
-        // Show confidence score
+        /*// Show confidence score
         Get.snackbar(
           'Translated with ${(translationConfidence.value * 100).toStringAsFixed(1)}% confidence',
           'Google Cloud Translation API',
@@ -547,7 +544,7 @@ class ChatController extends GetxController {
           duration: const Duration(seconds: 1),
           backgroundColor: Colors.green.withOpacity(0.7),
           colorText: Colors.white,
-        );
+        );*/
       }
 
     } catch (e) {
@@ -614,83 +611,6 @@ class ChatController extends GetxController {
   }
 
   // DIALOG METHODS
-  void _onTimeUp() {
-    _isDialogOpen = true;
-    _shouldStopOnDialogClose = true;
-    _forceStopListening();
-
-    Get.dialog(
-      PopScope(
-        canPop: false,
-        onPopInvoked: (didPop) async {
-          if (!didPop) {
-            await _handleDialogBackButton();
-          }
-        },
-        child: AlertDialog(
-          title: const Row(
-            children: [
-              Icon(Icons.timer_off, color: Colors.red, size: 28),
-              SizedBox(width: 12),
-              Text('Voice Time Expired'),
-            ],
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'Your ${totalMinutes.value} free minutes of Google Cloud Translation API voice features have been used up.',
-                style: const TextStyle(fontSize: 16),
-              ),
-              const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.blue.shade50,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.blue.shade200),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.translate, color: Colors.blue.shade600, size: 20),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Add more minutes to continue using Google Cloud Translation API features',
-                        style: TextStyle(
-                          color: Colors.blue.shade700,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => _handleDialogClose(false),
-              child: Text(
-                'Exit',
-                style: TextStyle(color: Colors.red.shade600),
-              ),
-            ),
-            ElevatedButton.icon(
-              onPressed: () => _showAddMinutesDialog(),
-              icon: const Icon(Icons.add_circle_outline, size: 18),
-              label: const Text('Add Minutes'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.blue,
-                foregroundColor: Colors.white,
-              ),
-            ),
-          ],
-        ),
-      ),
-      barrierDismissible: false,
-    );
-  }
 
   void _showNoMinutesDialog() {
     _isDialogOpen = true;
@@ -700,53 +620,15 @@ class ChatController extends GetxController {
           children: [
             Icon(Icons.mic_off, color: Colors.red, size: 28),
             SizedBox(width: 12),
-            Text('No Voice Time Left'),
+            Text('Time Expired'),
           ],
         ),
-        content: Column(
+        content: const Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'You have used all ${totalMinutes.value} minutes of Google Cloud Translation API voice features.',
-              style: const TextStyle(fontSize: 16),
-            ),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.blue.shade50,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.blue.shade200),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(Icons.translate, color: Colors.blue.shade600, size: 20),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Google Cloud Translation Stats:',
-                        style: TextStyle(
-                          color: Colors.blue.shade700,
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Total Translations: ${totalTranslations.value}',
-                    style: TextStyle(color: Colors.blue.shade700, fontSize: 12),
-                  ),
-                  if (translationConfidence.value > 0)
-                    Text(
-                      'Avg Confidence: ${(translationConfidence.value * 100).toStringAsFixed(1)}%',
-                      style: TextStyle(color: Colors.blue.shade700, fontSize: 12),
-                    ),
-                ],
-              ),
+              'You have used all minutes of Google Cloud Translation API voice features.',
+              style: TextStyle(fontSize: 16),
             ),
           ],
         ),
@@ -757,20 +639,8 @@ class ChatController extends GetxController {
               _isDialogOpen = false;
             },
             child: Text(
-              'Cancel',
+              'Done',
               style: TextStyle(color: Colors.grey.shade600),
-            ),
-          ),
-          ElevatedButton.icon(
-            onPressed: () {
-              Get.back();
-              _showAddMinutesDialog();
-            },
-            icon: const Icon(Icons.add_circle_outline, size: 18),
-            label: const Text('Add Minutes'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.blue,
-              foregroundColor: Colors.white,
             ),
           ),
         ],
@@ -781,100 +651,6 @@ class ChatController extends GetxController {
     });
   }
 
-  void _showAddMinutesDialog() {
-    Get.back();
-    Get.dialog(
-      AlertDialog(
-        title: Row(
-          children: [
-            Icon(Icons.translate, color: Colors.blue.shade600, size: 24),
-            const SizedBox(width: 12),
-            const Text('Add Google Cloud API Minutes'),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('Total: ${totalMinutes.value} minutes'),
-            const SizedBox(height: 8),
-            Text('Used: ${usedMinutesCount.value} minutes'),
-            const SizedBox(height: 8),
-            Text('Remaining: ${remainingMinutes.value} minutes'),
-            const SizedBox(height: 16),
-            const Text('Choose minutes to add for Google Cloud Translation API:',
-                style: TextStyle(fontWeight: FontWeight.w500)),
-            const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.green.shade50,
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: Text(
-                'Professional API with 100+ languages and ${(translationConfidence.value * 100).toStringAsFixed(1)}% avg confidence',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.green.shade700,
-                ),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => _addMinutes(5),
-            child: const Text('+ 5 min'),
-          ),
-          TextButton(
-            onPressed: () => _addMinutes(15),
-            child: const Text('+ 15 min'),
-          ),
-          TextButton(
-            onPressed: () => _addMinutes(30),
-            child: const Text('+ 30 min'),
-          ),
-          TextButton(
-            onPressed: () => _addMinutes(60),
-            child: const Text('+ 60 min'),
-          ),
-        ],
-      ),
-    ).then((_) {
-      _isDialogOpen = false;
-    });
-  }
-
-  void _addMinutes(int minutes) {
-    totalMinutes.value += minutes;
-    remainingMinutes.value += minutes;
-
-    Get.back();
-    _isDialogOpen = false;
-
-    Get.snackbar(
-      'Google Cloud Translation Minutes Added',
-      'Added $minutes minutes. Total: ${totalMinutes.value} minutes available for professional translation',
-      snackPosition: SnackPosition.TOP,
-      duration: const Duration(seconds: 3),
-      backgroundColor: Colors.green.withOpacity(0.8),
-      colorText: Colors.white,
-    );
-  }
-
-  Future<void> _handleDialogBackButton() async {
-    if (_shouldStopOnDialogClose) {
-      await _forceStopListening();
-    }
-    _handleDialogClose(true);
-  }
-
-  void _handleDialogClose(bool isBackButton) {
-    _isDialogOpen = false;
-    _shouldStopOnDialogClose = false;
-    if (isBackButton) {
-      Get.back();
-    }
-  }
 
   Future<void> _forceStopListening() async {
     try {
@@ -1129,5 +905,12 @@ class ChatController extends GetxController {
       printDataLog(key: "OnClose Error", value: e.toString());
     }
     super.onClose();
+  }
+
+  void loadUserdata() async {
+    var userID  = await prefs.getString(uuid);
+    authService.getUser(userID!).then((userData) {
+
+    },);
   }
 }

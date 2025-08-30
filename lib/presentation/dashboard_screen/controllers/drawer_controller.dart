@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:talkup/app_export.dart';
 
+import '../../auth_screen/services/firebase_auth_service.dart';
+
 class DrawerCustomController extends GetxController {
   // Define selectedIndex as a reactive variable
   final RxInt selectedIndex = 0.obs;
-
+  final FirebaseAuthService authService = Get.find<FirebaseAuthService>();
+  final prefs = Get.find<PrefUtils>();
   // User information
   final RxString userName = 'John Doe'.obs;
   final RxString userMobile = '+91 9876543210'.obs;
@@ -30,12 +33,19 @@ class DrawerCustomController extends GetxController {
     super.onInit();
     _loadUserData();
   }
-
-  void _loadUserData() {
+  void _loadUserData() async {
     // Load user data from storage or API
-    userName.value = 'John Doe';
-    userMobile.value = '+91 9876543210';
-    userImage.value = 'https://randomuser.me/api/portraits/men/1.jpg';
+    var userID  = await prefs.getString(uuid);
+    authService.getUser(userID!).then((userData) {
+      var userDisplayName = "User Name";
+      print("UserName--- ${userData!.displayName.toString()}");
+      if(userData!.displayName.toString() != "null"){
+        userDisplayName = userData.displayName!;
+      }
+      userName.value = userDisplayName;
+      userMobile.value = userData!.phoneNumber ?? "";
+    },);
+    userImage.value = 'https://randomuser.me/api/portraits/lego/5.jpg';
   }
 
   // Method to select menu item

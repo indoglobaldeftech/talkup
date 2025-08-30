@@ -3,19 +3,23 @@ import 'package:get/get.dart';
 import 'dart:convert';
 import 'dart:async';
 
+import '../../../core/constants/constants.dart';
 import '../../../core/utils/comman_utils.dart';
 import '../../../core/utils/debug_helper.dart';
+import '../../../core/utils/pref_utils.dart';
 import '../../../routes/app_routes.dart';
 import '../services/firebase_auth_service.dart';
+import '../services/firestore_service.dart';
 
 class OtpController extends GetxController {
   final FirebaseAuthService _authService = Get.find<FirebaseAuthService>();
-
+  late FirestoreService _firestoreService;
   final TextEditingController otpController = TextEditingController();
   final RxBool isLoading = false.obs;
   final RxBool isResending = false.obs;
   final RxInt countdown = 60.obs;
   final RxBool canResend = false.obs;
+  final prefs = Get.find<PrefUtils>();
 
   Timer? _timer;
   String phoneNumber = '';
@@ -25,6 +29,13 @@ class OtpController extends GetxController {
     super.onInit();
     phoneNumber = Get.arguments ?? '';
     startCountdown();
+    // Listen to auth state changes
+    try {
+      _firestoreService = Get.find<FirestoreService>();
+    } catch (e) {
+      // Create a fallback instance
+      _firestoreService = FirestoreService();
+    }
   }
 
   @override
@@ -66,15 +77,10 @@ class OtpController extends GetxController {
       _authService.verifyOTP(
         otp: otp,
         onSuccess: (user) {
-          // User data has been automatically saved to Firestore
-          /*printDataLog(key: "Message",value: '✅ OTP verified and user data saved to Firestore');
-          printDataLog(key: "User UID",value: '${user.uid}');
-          printDataLog(key: "User Phone",value: '${user.phoneNumber}');
-          Get.toNamed(AppRoutes.onboarding);*/
-          // Debug user data
           FirestoreDebugHelper.debugUserData(user);
-          // Show success message
+          _firestoreService.saveUserData(user);
           Get.snackbar('Success', 'Account created and data saved!');
+          prefs.setValue(uuid, user.uid);
           Get.toNamed(AppRoutes.onboarding);
         },
         onError: (error) {
