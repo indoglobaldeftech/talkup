@@ -1,7 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:talkup/presentation/auth_screen/services/firebase_auth_service.dart';
 import 'package:talkup/presentation/auth_screen/services/firestore_service.dart';
-
 import 'app_export.dart';
 import 'app_themes.dart';
 import 'core/utils/initial_bindings.dart';
@@ -19,10 +18,8 @@ void main() async {
 void _initializeDependencies() {
   // Register FirestoreService first
   Get.put<FirestoreService>(FirestoreService(), permanent: true);
-
   // Register FirebaseAuthService (depends on FirestoreService)
   Get.put<FirebaseAuthService>(FirebaseAuthService(), permanent: true);
-
 }
 
 class MyApp extends StatelessWidget {
@@ -32,7 +29,7 @@ class MyApp extends StatelessWidget {
     return Sizer(
       builder: (context, deviceType) {
         return GetMaterialApp(
-          title: 'Fotato Driver',
+          title: 'talkup',
           color: whiteColor,
           debugShowCheckedModeBanner: false,
           initialRoute: AppRoutes.splashScreen,

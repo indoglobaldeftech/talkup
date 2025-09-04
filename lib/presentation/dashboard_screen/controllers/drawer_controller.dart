@@ -19,12 +19,11 @@ class DrawerCustomController extends GetxController {
     {'title': 'Home', 'icon': Icons.home_outlined, 'route': '/home'},
     {'title': 'Scan Image', 'icon': Icons.chat_bubble_outline, 'route': '/chat-history'},
     {'title': 'Add Minutes', 'icon': Icons.translate, 'route': '/translate'},
-    {'title': 'Voice Settings', 'icon': Icons.mic_outlined, 'route': '/voice-settings'},
-    {'title': 'Profile', 'icon': Icons.person_outline, 'route': '/profile'},
-    {'title': 'Subscription', 'icon': Icons.star_outline, 'route': '/subscription'},
+    // {'title': 'Voice Settings', 'icon': Icons.mic_outlined, 'route': '/voice-settings'},
+    // {'title': 'Profile', 'icon': Icons.person_outline, 'route': '/profile'},
+    // {'title': 'Subscription', 'icon': Icons.star_outline, 'route': '/subscription'},
     {'title': 'Help & Support', 'icon': Icons.help_outline, 'route': '/help'},
     {'title': 'Privacy Policy', 'icon': Icons.privacy_tip_outlined, 'route': '/help'},
-    {'title': 'Settings', 'icon': Icons.settings_outlined, 'route': '/settings'},
     {'title': 'Logout', 'icon': Icons.logout, 'route': '/logout'},
   ];
 

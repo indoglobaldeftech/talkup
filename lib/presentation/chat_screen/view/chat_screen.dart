@@ -54,7 +54,7 @@ class ChatScreen extends GetWidget<ChatController> {
                 children: [
                   _buildActionIcon(
                     ImageConstant.imShare,
-                        () => controller.copyConversation(),
+                        () => controller.shareConversation(),
                   ),
                   _buildActionIcon(
                     ImageConstant.imCopy,
@@ -66,7 +66,7 @@ class ChatScreen extends GetWidget<ChatController> {
                   ),
                   _buildActionIcon(
                     ImageConstant.imSan,
-                        () => controller.refresh(),
+                        () => controller.moveToScanScreen(),
                     height: 17,
                   ),
                 ],

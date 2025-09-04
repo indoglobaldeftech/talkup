@@ -15,6 +15,8 @@ import '../presentation/chat_scan_screen/view/chat_scan_screen.dart';
 import '../presentation/intro_screen/bindings/intro_binding.dart';
 import '../presentation/intro_screen/view/intro_screen.dart';
 import '../presentation/intro_screen/view/intro_screen_animated.dart';
+import '../presentation/setting/bindings/voice_setting_binding.dart';
+import '../presentation/setting/view/voice_setting_screen.dart';
 import '../presentation/splash_screen/binding/splash_binding.dart';
 import '../presentation/splash_screen/splash_screen.dart';
 
@@ -28,6 +30,7 @@ class AppRoutes {
   static const String introScreen = '/intro';
   static const String payment = '/payment';
   static const String onboarding = '/onboarding';
+  static const String setting = '/setting';
 
 
   static List<GetPage> pages = [
@@ -82,11 +85,19 @@ class AppRoutes {
       bindings: [
         DrawerBinding(),
       ],
-    ),GetPage(
+    ),
+    GetPage(
       name: payment,
       page: () =>  const PaymentScreen(),
       bindings: [
         PaymentBinding(),
+      ],
+    ),
+    GetPage(
+      name: setting,
+      page: () =>  const VoiceSettingScreen(),
+      bindings: [
+        VoiceSettingBinding(),
       ],
     )
 

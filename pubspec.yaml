@@ -81,6 +81,7 @@ dependencies:
   flutter_tts:
   translator:
   google_mlkit_text_recognition:
+  share_plus:
 
 dev_dependencies:
   flutter_test:

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:talkup/presentation/chat_scan_screen/view/chat_scan_screen.dart';
 import 'package:talkup/presentation/chat_screen/view/chat_screen.dart';
+import 'package:talkup/presentation/setting/view/voice_setting_screen.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/image_constant.dart';
 import '../../../widgets/custom_image_view.dart';
@@ -91,6 +92,8 @@ class MainScreen extends GetWidget<DrawerCustomController> {
         return const ChatScanScreen();
       case 2:
         return const PaymentScreen();
+      case 3:
+        return const VoiceSettingScreen();
       default:
         return const ChatScreen();
     }

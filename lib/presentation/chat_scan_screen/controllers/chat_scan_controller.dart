@@ -1,15 +1,19 @@
+// lib/controllers/chat_scan_controller.dart
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:share_plus/share_plus.dart';
 import 'dart:async';
 import 'dart:io';
+
 import '../../../core/constants/constants.dart';
 import '../../auth_screen/services/firebase_auth_service.dart';
 import '../../chat_screen/model/chat_message.dart';
 import '../../chat_screen/services/google_translate_service.dart';
-
+import '../../dashboard_screen/controllers/drawer_controller.dart';
 
 class ChatScanController extends GetxController {
   // Services
@@ -53,6 +57,8 @@ class ChatScanController extends GetxController {
   // Google Cloud Translation API key
   static const String GOOGLE_TRANSLATE_API_KEY = 'AIzaSyDuRcQnzuT_9bLzGlHCxp3hKL4WM_aoShc';
 
+  final DrawerCustomController _drawerCustomController = Get.find<DrawerCustomController>();
+
   @override
   void onInit() {
     super.onInit();
@@ -69,22 +75,29 @@ class ChatScanController extends GetxController {
   }
 
   Future<void> _initializeServices() async {
-    // Initialize Google Cloud Translation API Service
-    _googleTranslateService = GoogleTranslateService(apiKey: GOOGLE_TRANSLATE_API_KEY);
-    _authService = Get.find<FirebaseAuthService>();
-    await _requestPermissions();
-    await _testGoogleTranslateConnection();
+    try {
+      // Initialize Google Cloud Translation API Service
+      _googleTranslateService = GoogleTranslateService(apiKey: GOOGLE_TRANSLATE_API_KEY);
+      _authService = Get.find<FirebaseAuthService>();
+
+      await _requestPermissions();
+      await _testGoogleTranslateConnection();
+    } catch (e) {
+      print('❌ Error initializing services: $e');
+      _showError('Failed to initialize services: ${e.toString()}');
+    }
   }
 
   Future<void> _requestPermissions() async {
     try {
       final cameraStatus = await Permission.camera.request();
-      if (cameraStatus != PermissionStatus.granted) {
+      final storageStatus = await Permission.storage.request();
+      if (cameraStatus != PermissionStatus.granted && storageStatus != PermissionStatus.granted) {
         Get.snackbar(
           'Permission Required',
-          'Camera permission is required for image scanning',
+          'Camera and Storage permission is required for image scanning',
           snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.red,
+          backgroundColor: Colors.red.shade200,
           colorText: Colors.white,
         );
       }
@@ -121,20 +134,22 @@ class ChatScanController extends GetxController {
   /// Test Google Cloud Translation API connection
   Future<void> _testGoogleTranslateConnection() async {
     try {
+      print('🔄 Testing Google Translate API connection...');
+
       final response = await _googleTranslateService.translateText(
         text: 'Hello Scanner',
         targetLanguage: 'es',
         sourceLanguage: 'en',
       );
-      print('📸 Google Translate API Test: ${response.translatedText}');
-      Get.snackbar(
+      print('✅ Google Translate API Test: ${response.translatedText}');
+     /* Get.snackbar(
         'Google Cloud Translation API',
         'Image Scanner ready! API connected successfully.',
         snackPosition: SnackPosition.TOP,
         duration: const Duration(seconds: 2),
         backgroundColor: Colors.green.withOpacity(0.8),
         colorText: Colors.white,
-      );
+      );*/
     } catch (e) {
       print('❌ Google Translate API Test Error: $e');
       Get.snackbar(
@@ -660,7 +675,7 @@ class ChatScanController extends GetxController {
     );
   }
 
-  /// Scan image from camera
+  /// FIXED: Scan image from camera
   Future<void> scanImageFromCamera() async {
     if (remainingMinutes.value <= 0) {
       _showNoMinutesDialog();
@@ -668,20 +683,26 @@ class ChatScanController extends GetxController {
     }
 
     try {
+      print('📸 Starting camera scan...');
       isProcessingImage.value = true;
       isVoiceActive.value = true;
 
       final XFile? image = await _imagePicker.pickImage(
         source: ImageSource.camera,
-        imageQuality: 80,
+        imageQuality: 85,  // Slightly better quality
+        maxWidth: 1024,    // Limit size for better performance
+        maxHeight: 1024,
       );
 
       if (image != null) {
+        print('📸 Image captured: ${image.path}');
         await _processImageFile(File(image.path));
       } else {
-        _showError('No image captured');
+        print('❌ No image captured');
+        _showError('No image captured from camera');
       }
     } catch (e) {
+      print('❌ Camera error: $e');
       _showError('Camera error: ${e.toString()}');
     } finally {
       isProcessingImage.value = false;
@@ -689,7 +710,7 @@ class ChatScanController extends GetxController {
     }
   }
 
-  /// Scan image from gallery
+  /// FIXED: Scan image from gallery
   Future<void> scanImageFromGallery() async {
     if (remainingMinutes.value <= 0) {
       _showNoMinutesDialog();
@@ -697,20 +718,26 @@ class ChatScanController extends GetxController {
     }
 
     try {
+      print('📸 Starting gallery scan...');
       isProcessingImage.value = true;
       isVoiceActive.value = true;
 
       final XFile? image = await _imagePicker.pickImage(
         source: ImageSource.gallery,
-        imageQuality: 80,
+        imageQuality: 85,  // Slightly better quality
+        maxWidth: 1024,    // Limit size for better performance
+        maxHeight: 1024,
       );
 
       if (image != null) {
+        print('📸 Image selected from gallery: ${image.path}');
         await _processImageFile(File(image.path));
       } else {
-        _showError('No image selected');
+        print('❌ No image selected');
+        _showError('No image selected from gallery');
       }
     } catch (e) {
+      print('❌ Gallery error: $e');
       _showError('Gallery error: ${e.toString()}');
     } finally {
       isProcessingImage.value = false;
@@ -718,25 +745,47 @@ class ChatScanController extends GetxController {
     }
   }
 
-  /// Process image file and extract text
+  /// FIXED: Process image file and extract text
   Future<void> _processImageFile(File imageFile) async {
     try {
       print('📸 Processing image for text recognition...');
+      print('📸 Image path: ${imageFile.path}');
+      print('📸 Image exists: ${await imageFile.exists()}');
 
-      // Create InputImage from file
-      final inputImage = InputImage.fromFile(imageFile);
-
-      // Recognize text from image
-      final RecognizedText recognizedText = await _textRecognizer.processImage(inputImage);
-
-      String extractedText = recognizedText.text;
-
-      if (extractedText.trim().isEmpty) {
-        _showError('No text found in the image');
+      // Verify image file exists
+      if (!await imageFile.exists()) {
+        _showError('Image file not found');
         return;
       }
 
+      // Create InputImage from file
+      final inputImage = InputImage.fromFile(imageFile);
+      print('📸 InputImage created successfully');
+
+      // Show processing feedback
+      /*Get.snackbar(
+        'Processing Image',
+        'Extracting text from image...',
+        snackPosition: SnackPosition.TOP,
+        duration: const Duration(seconds: 2),
+        backgroundColor: Colors.orange.withOpacity(0.8),
+        colorText: Colors.white,
+      );*/
+
+      // Recognize text from image
+      final RecognizedText recognizedTextResult = await _textRecognizer.processImage(inputImage);
+
+      String extractedText = recognizedTextResult.text.trim();
+      print('📄 Extracted text length: ${extractedText.length}');
       print('📄 Extracted text: $extractedText');
+
+      if (extractedText.isEmpty) {
+        _showError('No text found in the image. Please try with an image containing clear text.');
+        return;
+      }
+
+      // Store recognized text
+      recognizedText.value = extractedText;
 
       // Add original message to chat
       final originalMessage = ChatMessage(
@@ -748,16 +797,7 @@ class ChatScanController extends GetxController {
         messageType: MessageType.text,
       );
       messages.add(originalMessage);
-
-      // Show processing message
-      Get.snackbar(
-        'Text Extracted',
-        'Processing translation...',
-        snackPosition: SnackPosition.TOP,
-        duration: const Duration(seconds: 2),
-        backgroundColor: Colors.blue.withOpacity(0.8),
-        colorText: Colors.white,
-      );
+      print('📄 Added original message to chat');
 
       // Translate the extracted text
       await _translateExtractedText(extractedText);
@@ -768,20 +808,32 @@ class ChatScanController extends GetxController {
     }
   }
 
-  /// Translate extracted text using Google Cloud Translation API
+  /// FIXED: Translate extracted text using Google Cloud Translation API
   Future<void> _translateExtractedText(String extractedText) async {
-    if (extractedText.trim().isEmpty) return;
+    if (extractedText.trim().isEmpty) {
+      _showError('No text to translate');
+      return;
+    }
+
+    print('🔄 Starting translation...');
+    print('🔄 Source: ${sourceLanguageCode.value} (${sourceLanguageName.value})');
+    print('🔄 Target: ${targetLanguageCode.value} (${targetLanguageName.value})');
+    print('🔄 Text to translate: ${extractedText.substring(0, extractedText.length > 100 ? 100 : extractedText.length)}...');
 
     isTranslating.value = true;
 
     try {
-      print('🔄 Translating text with Google Cloud API...');
-
+      // Show translation progress
       final response = await _googleTranslateService.translateText(
         text: extractedText,
         sourceLanguage: sourceLanguageCode.value,
         targetLanguage: targetLanguageCode.value,
       );
+
+      print('✅ Translation response received');
+      print('✅ Translated text: ${response.translatedText}');
+      print('✅ Confidence: ${response.confidence}');
+      print('✅ Detected language: ${response.detectedSourceLanguage}');
 
       // Update translation stats
       totalTranslations.value++;
@@ -803,22 +855,25 @@ class ChatScanController extends GetxController {
           messageType: MessageType.translated,
         );
 
+        // Small delay for better UX
         await Future.delayed(const Duration(milliseconds: 500));
         messages.add(translatedMessage);
 
         // Show success feedback with confidence score
         Get.snackbar(
-          'Translation Complete',
-          '${sourceLanguageName.value} → ${targetLanguageName.value} (Confidence: ${(translationConfidence.value * 100).toStringAsFixed(1)}%)',
+          'Translation Complete! ✅',
+          '${sourceLanguageName.value} → ${targetLanguageName.value}\nConfidence: ${(translationConfidence.value * 100).toStringAsFixed(1)}%',
           snackPosition: SnackPosition.TOP,
-          duration: const Duration(seconds: 3),
-          backgroundColor: Colors.green.withOpacity(0.8),
+          duration: const Duration(seconds: 4),
+          backgroundColor: Colors.green.withOpacity(0.9),
           colorText: Colors.white,
         );
       } else {
+        print('❌ Empty translation response');
+
         // Show error message in chat
         final errorMessage = ChatMessage(
-          text: '❌ Google Cloud Translation failed. Please try again.',
+          text: '❌ Translation failed. The Google Cloud API returned an empty response. Please try again.',
           timestamp: _getCurrentTimestamp(),
           language: targetLanguageName.value,
           isSender: false,
@@ -826,77 +881,25 @@ class ChatScanController extends GetxController {
           messageType: MessageType.error,
         );
         messages.add(errorMessage);
+
+        _showError('Translation returned empty result');
       }
 
     } catch (e) {
-      _showError('Google Cloud Translation failed: ${e.toString()}');
       print('❌ Translation Error: $e');
-    } finally {
-      isTranslating.value = false;
-    }
-  }
 
-  /// Manual text translation (for typed input)
-  Future<void> translateTextMessage(String inputText) async {
-    if (inputText.trim().isEmpty) return;
-    if (remainingMinutes.value <= 0) {
-      _showNoMinutesDialog();
-      return;
-    }
-
-    isTranslating.value = true;
-
-    try {
-      // Add user's typed message
-      final userMessage = ChatMessage(
-        text: inputText,
+      // Show error message in chat
+      final errorMessage = ChatMessage(
+        text: '❌ Google Cloud Translation failed: ${e.toString()}\nPlease check your internet connection and API key.',
         timestamp: _getCurrentTimestamp(),
-        language: sourceLanguageName.value,
-        isSender: true,
-        originalText: inputText,
-        messageType: MessageType.text,
+        language: targetLanguageName.value,
+        isSender: false,
+        originalText: extractedText,
+        messageType: MessageType.error,
       );
-      messages.add(userMessage);
+      messages.add(errorMessage);
 
-      // Translate using Google Cloud Translation API
-      final response = await _googleTranslateService.translateText(
-        text: inputText,
-        sourceLanguage: sourceLanguageCode.value,
-        targetLanguage: targetLanguageCode.value,
-      );
-
-      if (response.translatedText.isNotEmpty) {
-        final translatedMessage = ChatMessage(
-          text: response.translatedText,
-          timestamp: _getCurrentTimestamp(),
-          language: targetLanguageName.value,
-          isSender: false,
-          originalText: inputText,
-          isTranslated: true,
-          detectedLanguage: response.detectedSourceLanguage,
-          translationConfidence: response.confidence,
-          translationMethod: 'Google Cloud Translation API',
-          messageType: MessageType.translated,
-        );
-
-        await Future.delayed(const Duration(milliseconds: 500));
-        messages.add(translatedMessage);
-
-        // Update stats
-        totalTranslations.value++;
-
-        Get.snackbar(
-          'Translation Complete',
-          'Confidence: ${((response.confidence ?? 0.0) * 100).toStringAsFixed(1)}%',
-          snackPosition: SnackPosition.TOP,
-          duration: const Duration(seconds: 1),
-          backgroundColor: Colors.green.withOpacity(0.7),
-          colorText: Colors.white,
-        );
-      }
-
-    } catch (e) {
-      _showError('Translation failed: ${e.toString()}');
+      _showError('Google Cloud Translation failed: ${e.toString()}');
     } finally {
       isTranslating.value = false;
     }
@@ -1157,7 +1160,7 @@ class ChatScanController extends GetxController {
       snackPosition: SnackPosition.BOTTOM,
       backgroundColor: Colors.red,
       colorText: Colors.white,
-      duration: const Duration(seconds: 3),
+      duration: const Duration(seconds: 4),
     );
   }
 
@@ -1168,18 +1171,474 @@ class ChatScanController extends GetxController {
     Get.snackbar('Refreshed', 'Chat cleared and Image Scanner ready');
   }
 
-  void copyConversation() {
+  void moveToScanScreen(int index){
+    _drawerCustomController.selectedIndex.value = index;
+  }
+
+  /// Enhanced copy conversation method
+  Future<void> copyConversation() async {
     if (messages.isEmpty) {
-      Get.snackbar('No Conversation', 'Nothing to copy');
+      Get.snackbar(
+        'No Conversation',
+        'Nothing to copy. Start scanning images first!',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.orange,
+        colorText: Colors.white,
+      );
       return;
     }
-    Get.snackbar('Copied', 'Conversation with image translations copied to clipboard');
+
+    try {
+      final formattedConversation = _formatConversationForSharing();
+      await Clipboard.setData(ClipboardData(text: formattedConversation));
+
+      Get.snackbar(
+        'Copied Successfully! 📋',
+        'Full conversation copied to clipboard with ${messages.length} messages',
+        snackPosition: SnackPosition.TOP,
+        backgroundColor: Colors.green.withOpacity(0.8),
+        colorText: Colors.white,
+        duration: const Duration(seconds: 3),
+        mainButton: TextButton(
+          onPressed: () => shareConversation(),
+          child: const Text('Share Now', style: TextStyle(color: Colors.white)),
+        ),
+      );
+    } catch (e) {
+      _showError('Failed to copy conversation: ${e.toString()}');
+    }
   }
 
   void clearChat() {
     messages.clear();
     Get.snackbar('Cleared', 'Scanner chat history cleared');
   }
+
+  /// Share conversation to social media apps
+  Future<void> shareConversation() async {
+    try {
+      if (messages.isEmpty) {
+        Get.snackbar(
+          'No Conversation',
+          'Nothing to share. Start a conversation first!',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.orange,
+          colorText: Colors.white,
+        );
+        return;
+      }
+
+      // Format conversation for sharing
+      final formattedConversation = _formatConversationForSharing();
+
+      // Show sharing options dialog
+      _showSharingOptionsDialog(formattedConversation);
+
+    } catch (e) {
+      _showError('Failed to share conversation: ${e.toString()}');
+    }
+  }
+
+  /// Format conversation messages for sharing
+  String _formatConversationForSharing() {
+    final StringBuffer buffer = StringBuffer();
+
+    // Add header
+    buffer.writeln('📸 TalkUp Image Scanner Conversation');
+    buffer.writeln('🌐 Powered by Google Cloud Translation API');
+    buffer.writeln('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    buffer.writeln();
+
+    // Add conversation stats
+    buffer.writeln('📊 CONVERSATION STATS:');
+    buffer.writeln('• Total Scans: ${totalTranslations.value}');
+    buffer.writeln('• Languages: ${sourceLanguageName.value} → ${targetLanguageName.value}');
+    if (translationConfidence.value > 0) {
+      buffer.writeln('• Avg Confidence: ${(translationConfidence.value * 100).toStringAsFixed(1)}%');
+    }
+    buffer.writeln('• Scan Time: ${usedTime.value}');
+    buffer.writeln();
+    buffer.writeln('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    buffer.writeln();
+
+    // Add messages
+    for (int i = 0; i < messages.length; i++) {
+      final message = messages[i];
+
+      if (message.messageType == MessageType.welcome) {
+        continue; // Skip welcome message
+      }
+
+      // Add message number
+      buffer.writeln('📄 SCAN ${i + 1}:');
+      buffer.writeln();
+
+      if (message.isSender) {
+        // Original scanned text
+        buffer.writeln('🔍 ORIGINAL TEXT (${message.language}):');
+        buffer.writeln('"${message.text}"');
+        buffer.writeln();
+      } else {
+        // Translated text
+        buffer.writeln('🌐 TRANSLATION (${message.language}):');
+        buffer.writeln('"${message.text}"');
+
+        if (message.translationConfidence != null && message.translationConfidence! > 0) {
+          buffer.writeln();
+          buffer.writeln('✅ Confidence: ${(message.translationConfidence! * 100).toStringAsFixed(1)}%');
+        }
+
+        if (message.detectedLanguage != null && message.detectedLanguage!.isNotEmpty) {
+          buffer.writeln('🔍 Detected: ${message.detectedLanguage}');
+        }
+
+        buffer.writeln();
+        buffer.writeln('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+        buffer.writeln();
+      }
+    }
+
+    // Add footer
+    buffer.writeln('🚀 Created with TalkUp - AI Voice Translation App');
+    buffer.writeln('📱 Download now for instant image & voice translation!');
+
+    return buffer.toString();
+  }
+
+  /// Show sharing options dialog
+  void _showSharingOptionsDialog(String conversationText) {
+    Get.dialog(
+      Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        child: Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Colors.blue.shade50, Colors.green.shade50],
+            ),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Header
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.blue.shade100,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Icon(Icons.share, color: Colors.blue.shade600, size: 24),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Share Conversation',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.blue.shade800,
+                          ),
+                        ),
+                        Text(
+                          'Choose how to share your scan results',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey.shade600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 24),
+
+              // Sharing Options
+              Column(
+                children: [
+                  // Share Full Conversation
+                  _buildShareOption(
+                    icon: Icons.chat_bubble_outline,
+                    title: 'Full Conversation',
+                    subtitle: 'Share complete scan history with translations',
+                    color: Colors.blue.shade600,
+                    onTap: () {
+                      Get.back();
+                      _shareText(conversationText, 'TalkUp Image Scanner Conversation');
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  // Share Latest Scan Only
+                  _buildShareOption(
+                    icon: Icons.camera_alt,
+                    title: 'Latest Scan Only',
+                    subtitle: 'Share just the most recent scan result',
+                    color: Colors.green.shade600,
+                    onTap: () {
+                      Get.back();
+                      _shareLatestScan();
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  // Share Summary Only
+                  _buildShareOption(
+                    icon: Icons.summarize,
+                    title: 'Share Summary',
+                    subtitle: 'Share stats and key information only',
+                    color: Colors.purple.shade600,
+                    onTap: () {
+                      Get.back();
+                      _shareSummary();
+                    },
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 20),
+
+              // Cancel button
+              TextButton(
+                onPressed: () => Get.back(),
+                child: Text(
+                  'Cancel',
+                  style: TextStyle(
+                    color: Colors.grey.shade600,
+                    fontSize: 16,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      barrierDismissible: true,
+    );
+  }
+
+  /// Build share option widget
+  Widget _buildShareOption({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: color.withOpacity(0.3)),
+          boxShadow: [
+            BoxShadow(
+              color: color.withOpacity(0.1),
+              blurRadius: 4,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: color.withOpacity(0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: color, size: 24),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.grey.shade800,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.grey.shade600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.arrow_forward_ios, color: Colors.grey.shade400, size: 16),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Share text using platform share sheet
+  Future<void> _shareText(String text, String subject) async {
+    try {
+      final result = await Share.share(
+        text,
+        subject: subject,
+      );
+
+      if (result.status == ShareResultStatus.success) {
+        Get.snackbar(
+          'Shared Successfully! 🎉',
+          'Your conversation has been shared',
+          snackPosition: SnackPosition.TOP,
+          backgroundColor: Colors.green.withOpacity(0.8),
+          colorText: Colors.white,
+          duration: const Duration(seconds: 3),
+        );
+      } else if (result.status == ShareResultStatus.dismissed) {
+        Get.snackbar(
+          'Share Cancelled',
+          'You cancelled the sharing process',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.grey.withOpacity(0.8),
+          colorText: Colors.white,
+        );
+      }
+    } catch (e) {
+      _showError('Failed to share: ${e.toString()}');
+    }
+  }
+
+  /// Share only the latest scan result
+  Future<void> _shareLatestScan() async {
+    if (messages.length < 2) {
+      Get.snackbar('No Scan Results', 'No scan results to share');
+      return;
+    }
+
+    // Find the latest original and translated messages
+    ChatMessage? latestOriginal;
+    ChatMessage? latestTranslated;
+
+    for (int i = messages.length - 1; i >= 0; i--) {
+      final message = messages[i];
+      if (message.messageType != MessageType.welcome) {
+        if (message.isSender && latestOriginal == null) {
+          latestOriginal = message;
+        } else if (!message.isSender && latestTranslated == null) {
+          latestTranslated = message;
+        }
+
+        if (latestOriginal != null && latestTranslated != null) break;
+      }
+    }
+
+    if (latestOriginal == null) {
+      Get.snackbar('No Scan Results', 'No scan results to share');
+      return;
+    }
+
+    final StringBuffer buffer = StringBuffer();
+    buffer.writeln('📸 TalkUp Image Scanner Result');
+    buffer.writeln('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    buffer.writeln();
+
+    buffer.writeln('🔍 SCANNED TEXT (${latestOriginal.language}):');
+    buffer.writeln('"${latestOriginal.text}"');
+    buffer.writeln();
+
+    if (latestTranslated != null) {
+      buffer.writeln('🌐 TRANSLATION (${latestTranslated.language}):');
+      buffer.writeln('"${latestTranslated.text}"');
+
+      if (latestTranslated.translationConfidence != null && latestTranslated.translationConfidence! > 0) {
+        buffer.writeln();
+        buffer.writeln('✅ Confidence: ${(latestTranslated.translationConfidence! * 100).toStringAsFixed(1)}%');
+      }
+    }
+
+    buffer.writeln();
+    buffer.writeln('🚀 Powered by TalkUp - AI Translation App');
+
+    await _shareText(buffer.toString(), 'TalkUp Image Scanner Result');
+  }
+
+  /// Copy conversation to clipboard
+  Future<void> _copyToClipboard(String text) async {
+    try {
+      await Clipboard.setData(ClipboardData(text: text));
+      Get.snackbar(
+        'Copied to Clipboard! 📋',
+        'Conversation text has been copied',
+        snackPosition: SnackPosition.TOP,
+        backgroundColor: Colors.blue.withOpacity(0.8),
+        colorText: Colors.white,
+        duration: const Duration(seconds: 2),
+      );
+    } catch (e) {
+      _showError('Failed to copy to clipboard: ${e.toString()}');
+    }
+  }
+
+  /// Share conversation summary
+  Future<void> _shareSummary() async {
+    final StringBuffer buffer = StringBuffer();
+
+    buffer.writeln('📸 TalkUp Image Scanner Summary');
+    buffer.writeln('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    buffer.writeln();
+
+    buffer.writeln('📊 SCAN SESSION RESULTS:');
+    buffer.writeln('• Total Scans: ${totalTranslations.value}');
+    buffer.writeln('• Languages: ${sourceLanguageName.value} → ${targetLanguageName.value}');
+    buffer.writeln('• Session Time: ${usedTime.value}');
+    buffer.writeln('• Remaining Time: $formattedRemainingTime');
+
+    if (translationConfidence.value > 0) {
+      buffer.writeln('• Average Accuracy: ${(translationConfidence.value * 100).toStringAsFixed(1)}%');
+    }
+
+    if (detectedLanguage.value.isNotEmpty && detectedLanguage.value != sourceLanguageCode.value) {
+      buffer.writeln('• Auto-detected Language: ${detectedLanguage.value}');
+    }
+
+    buffer.writeln();
+    buffer.writeln('🌟 FEATURES USED:');
+    buffer.writeln('• ✅ Image Text Recognition (Google ML Kit)');
+    buffer.writeln('• ✅ AI Translation (Google Cloud API)');
+    buffer.writeln('• ✅ Multi-language Support');
+    buffer.writeln('• ✅ Real-time Processing');
+
+    buffer.writeln();
+    buffer.writeln('🚀 Experience the power of AI translation!');
+    buffer.writeln('📱 Download TalkUp for instant image & voice translation');
+
+    await _shareText(buffer.toString(), 'TalkUp Scanner Session Summary');
+  }
+
+  /// Quick share method for single button
+  Future<void> quickShare() async {
+    if (messages.isEmpty) {
+      Get.snackbar('No Content to Share', 'Scan some images first!');
+      return;
+    }
+
+    final conversationText = _formatConversationForSharing();
+    await _shareText(conversationText, 'TalkUp Image Scanner Conversation');
+  }
+
 
   String get formattedRemainingTime {
     final minutes = remainingMinutes.value;

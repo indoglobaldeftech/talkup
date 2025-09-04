@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:talkup/app_export.dart';
@@ -14,6 +16,7 @@ class ChatController extends GetxController {
   // Google Cloud Translation API Service
   late GoogleTranslateService _googleTranslateService;
   final FirebaseAuthService authService = Get.find<FirebaseAuthService>();
+  final DrawerCustomController _drawerCustomController = Get.find<DrawerCustomController>();
   final prefs = Get.find<PrefUtils>();
   // Services
   late SpeechToText _speechToText;
@@ -37,8 +40,8 @@ class ChatController extends GetxController {
   final RxString detectedLanguage = ''.obs;
 
   // Minutes Management
-  final RxInt totalMinutes = 1.obs;
-  final RxInt remainingMinutes = 1.obs;
+  final RxInt totalMinutes = 10.obs;
+  final RxInt remainingMinutes = 10.obs;
   final RxInt usedMinutesCount = 0.obs;
   final RxBool isVoiceActive = false.obs;
 
@@ -247,7 +250,6 @@ class ChatController extends GetxController {
     required String toLanguage,
   }) async {
     if (text.trim().isEmpty) return '';
-
     try {
       printDataLog(key: "Google Cloud Translate", value: "Translating: $text from $fromLanguage to $toLanguage");
       // Use Google Cloud Translation API
@@ -256,14 +258,11 @@ class ChatController extends GetxController {
         sourceLanguage: fromLanguage == 'auto' ? null : fromLanguage,
         targetLanguage: toLanguage,
       );
-
       // Update translation stats
       totalTranslations.value++;
       translationConfidence.value = response.confidence ?? 0.0;
       detectedLanguage.value = response.detectedSourceLanguage ?? fromLanguage;
-
       printDataLog(key: "Google Cloud Translate Result", value: "Translation: ${response.translatedText}, Confidence: ${response.confidence}");
-
       return response.translatedText;
 
     } catch (e) {
@@ -865,13 +864,44 @@ class ChatController extends GetxController {
     Get.snackbar('Refreshed', 'Chat cleared and Google Cloud Translation API ready');
   }
 
-  void copyConversation() {
+  void moveToScanScreen(){
+    _drawerCustomController.selectedIndex.value = 1;
+  }
+
+  /// Enhanced copy conversation method
+  Future<void> copyConversation() async {
     if (messages.isEmpty) {
-      Get.snackbar('No Conversation', 'Nothing to copy');
+      Get.snackbar(
+        'No Conversation',
+        'Nothing to copy. Start scanning images first!',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.orange,
+        colorText: Colors.white,
+      );
       return;
     }
-    Get.snackbar('Copied', 'Conversation with Google Cloud translations copied to clipboard');
+
+    try {
+      final formattedConversation = _formatConversationForSharing();
+      await Clipboard.setData(ClipboardData(text: formattedConversation));
+
+      Get.snackbar(
+        'Copied Successfully! 📋',
+        'Full conversation copied to clipboard with ${messages.length} messages',
+        snackPosition: SnackPosition.TOP,
+        backgroundColor: Colors.green.withOpacity(0.8),
+        colorText: Colors.white,
+        duration: const Duration(seconds: 3),
+        mainButton: TextButton(
+          onPressed: () => shareConversation(),
+          child: const Text('Share Now', style: TextStyle(color: Colors.white)),
+        ),
+      );
+    } catch (e) {
+      _showError('Failed to copy conversation: ${e.toString()}');
+    }
   }
+
 
   void clearChat() {
     messages.clear();
@@ -913,4 +943,431 @@ class ChatController extends GetxController {
 
     },);
   }
+
+
+  /// Share conversation to social media apps
+  Future<void> shareConversation() async {
+    try {
+      if (messages.isEmpty) {
+        Get.snackbar(
+          'No Conversation',
+          'Nothing to share. Start a conversation first!',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.orange,
+          colorText: Colors.white,
+        );
+        return;
+      }
+
+      // Format conversation for sharing
+      final formattedConversation = _formatConversationForSharing();
+
+      // Show sharing options dialog
+      _showSharingOptionsDialog(formattedConversation);
+
+    } catch (e) {
+      _showError('Failed to share conversation: ${e.toString()}');
+    }
+  }
+
+  /// Format conversation messages for sharing
+  String _formatConversationForSharing() {
+    final StringBuffer buffer = StringBuffer();
+
+    // Add header
+    buffer.writeln('📸 TalkUp Image Scanner Conversation');
+    buffer.writeln('🌐 Powered by Google Cloud Translation API');
+    buffer.writeln('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    buffer.writeln();
+
+    // Add conversation stats
+    buffer.writeln('📊 CONVERSATION STATS:');
+    buffer.writeln('• Total Scans: ${totalTranslations.value}');
+    buffer.writeln('• Languages: ${sourceLanguageName.value} → ${targetLanguageName.value}');
+    if (translationConfidence.value > 0) {
+      buffer.writeln('• Avg Confidence: ${(translationConfidence.value * 100).toStringAsFixed(1)}%');
+    }
+    buffer.writeln('• Scan Time: ${usedTime.value}');
+    buffer.writeln();
+    buffer.writeln('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    buffer.writeln();
+
+    // Add messages
+    for (int i = 0; i < messages.length; i++) {
+      final message = messages[i];
+
+      if (message.messageType == MessageType.welcome) {
+        continue; // Skip welcome message
+      }
+
+      // Add message number
+      buffer.writeln('📄 SCAN ${i + 1}:');
+      buffer.writeln();
+
+      if (message.isSender) {
+        // Original scanned text
+        buffer.writeln('🔍 ORIGINAL TEXT (${message.language}):');
+        buffer.writeln('"${message.text}"');
+        buffer.writeln();
+      } else {
+        // Translated text
+        buffer.writeln('🌐 TRANSLATION (${message.language}):');
+        buffer.writeln('"${message.text}"');
+
+        if (message.translationConfidence != null && message.translationConfidence! > 0) {
+          buffer.writeln();
+          buffer.writeln('✅ Confidence: ${(message.translationConfidence! * 100).toStringAsFixed(1)}%');
+        }
+
+        if (message.detectedLanguage != null && message.detectedLanguage!.isNotEmpty) {
+          buffer.writeln('🔍 Detected: ${message.detectedLanguage}');
+        }
+
+        buffer.writeln();
+        buffer.writeln('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+        buffer.writeln();
+      }
+    }
+
+    // Add footer
+    buffer.writeln('🚀 Created with TalkUp - AI Voice Translation App');
+    buffer.writeln('📱 Download now for instant image & voice translation!');
+
+    return buffer.toString();
+  }
+
+  /// Show sharing options dialog
+  void _showSharingOptionsDialog(String conversationText) {
+    Get.dialog(
+      Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        child: Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Colors.blue.shade50, Colors.green.shade50],
+            ),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Header
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.blue.shade100,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Icon(Icons.share, color: Colors.blue.shade600, size: 24),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Share Conversation',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.blue.shade800,
+                          ),
+                        ),
+                        Text(
+                          'Choose how to share your scan results',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey.shade600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 24),
+
+              // Sharing Options
+              Column(
+                children: [
+                  // Share Full Conversation
+                  _buildShareOption(
+                    icon: Icons.chat_bubble_outline,
+                    title: 'Full Conversation',
+                    subtitle: 'Share complete scan history with translations',
+                    color: Colors.blue.shade600,
+                    onTap: () {
+                      Get.back();
+                      _shareText(conversationText, 'TalkUp Image Scanner Conversation');
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  // Share Latest Scan Only
+                  _buildShareOption(
+                    icon: Icons.camera_alt,
+                    title: 'Latest Scan Only',
+                    subtitle: 'Share just the most recent scan result',
+                    color: Colors.green.shade600,
+                    onTap: () {
+                      Get.back();
+                      _shareLatestScan();
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  // Share Summary Only
+                  _buildShareOption(
+                    icon: Icons.summarize,
+                    title: 'Share Summary',
+                    subtitle: 'Share stats and key information only',
+                    color: Colors.purple.shade600,
+                    onTap: () {
+                      Get.back();
+                      _shareSummary();
+                    },
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 20),
+
+              // Cancel button
+              TextButton(
+                onPressed: () => Get.back(),
+                child: Text(
+                  'Cancel',
+                  style: TextStyle(
+                    color: Colors.grey.shade600,
+                    fontSize: 16,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      barrierDismissible: true,
+    );
+  }
+
+  /// Build share option widget
+  Widget _buildShareOption({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: color.withOpacity(0.3)),
+          boxShadow: [
+            BoxShadow(
+              color: color.withOpacity(0.1),
+              blurRadius: 4,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: color.withOpacity(0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: color, size: 24),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.grey.shade800,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.grey.shade600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.arrow_forward_ios, color: Colors.grey.shade400, size: 16),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Share text using platform share sheet
+  Future<void> _shareText(String text, String subject) async {
+    try {
+      final result = await Share.share(
+        text,
+        subject: subject,
+      );
+
+      if (result.status == ShareResultStatus.success) {
+        Get.snackbar(
+          'Shared Successfully! 🎉',
+          'Your conversation has been shared',
+          snackPosition: SnackPosition.TOP,
+          backgroundColor: Colors.green.withOpacity(0.8),
+          colorText: Colors.white,
+          duration: const Duration(seconds: 3),
+        );
+      } else if (result.status == ShareResultStatus.dismissed) {
+        Get.snackbar(
+          'Share Cancelled',
+          'You cancelled the sharing process',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.grey.withOpacity(0.8),
+          colorText: Colors.white,
+        );
+      }
+    } catch (e) {
+      _showError('Failed to share: ${e.toString()}');
+    }
+  }
+
+  /// Share only the latest scan result
+  Future<void> _shareLatestScan() async {
+    if (messages.length < 2) {
+      Get.snackbar('No Scan Results', 'No scan results to share');
+      return;
+    }
+
+    // Find the latest original and translated messages
+    ChatMessage? latestOriginal;
+    ChatMessage? latestTranslated;
+
+    for (int i = messages.length - 1; i >= 0; i--) {
+      final message = messages[i];
+      if (message.messageType != MessageType.welcome) {
+        if (message.isSender && latestOriginal == null) {
+          latestOriginal = message;
+        } else if (!message.isSender && latestTranslated == null) {
+          latestTranslated = message;
+        }
+
+        if (latestOriginal != null && latestTranslated != null) break;
+      }
+    }
+
+    if (latestOriginal == null) {
+      Get.snackbar('No Scan Results', 'No scan results to share');
+      return;
+    }
+
+    final StringBuffer buffer = StringBuffer();
+    buffer.writeln('📸 TalkUp Image Scanner Result');
+    buffer.writeln('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    buffer.writeln();
+
+    buffer.writeln('🔍 SCANNED TEXT (${latestOriginal.language}):');
+    buffer.writeln('"${latestOriginal.text}"');
+    buffer.writeln();
+
+    if (latestTranslated != null) {
+      buffer.writeln('🌐 TRANSLATION (${latestTranslated.language}):');
+      buffer.writeln('"${latestTranslated.text}"');
+
+      if (latestTranslated.translationConfidence != null && latestTranslated.translationConfidence! > 0) {
+        buffer.writeln();
+        buffer.writeln('✅ Confidence: ${(latestTranslated.translationConfidence! * 100).toStringAsFixed(1)}%');
+      }
+    }
+
+    buffer.writeln();
+    buffer.writeln('🚀 Powered by TalkUp - AI Translation App');
+
+    await _shareText(buffer.toString(), 'TalkUp Image Scanner Result');
+  }
+
+  /// Copy conversation to clipboard
+  Future<void> _copyToClipboard(String text) async {
+    try {
+      await Clipboard.setData(ClipboardData(text: text));
+      Get.snackbar(
+        'Copied to Clipboard! 📋',
+        'Conversation text has been copied',
+        snackPosition: SnackPosition.TOP,
+        backgroundColor: Colors.blue.withOpacity(0.8),
+        colorText: Colors.white,
+        duration: const Duration(seconds: 2),
+      );
+    } catch (e) {
+      _showError('Failed to copy to clipboard: ${e.toString()}');
+    }
+  }
+
+  /// Share conversation summary
+  Future<void> _shareSummary() async {
+    final StringBuffer buffer = StringBuffer();
+
+    buffer.writeln('📸 TalkUp Image Scanner Summary');
+    buffer.writeln('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    buffer.writeln();
+
+    buffer.writeln('📊 SCAN SESSION RESULTS:');
+    buffer.writeln('• Total Scans: ${totalTranslations.value}');
+    buffer.writeln('• Languages: ${sourceLanguageName.value} → ${targetLanguageName.value}');
+    buffer.writeln('• Session Time: ${usedTime.value}');
+    buffer.writeln('• Remaining Time: $formattedRemainingTime');
+
+    if (translationConfidence.value > 0) {
+      buffer.writeln('• Average Accuracy: ${(translationConfidence.value * 100).toStringAsFixed(1)}%');
+    }
+
+    if (detectedLanguage.value.isNotEmpty && detectedLanguage.value != sourceLanguageCode.value) {
+      buffer.writeln('• Auto-detected Language: ${detectedLanguage.value}');
+    }
+
+    buffer.writeln();
+    buffer.writeln('🌟 FEATURES USED:');
+    buffer.writeln('• ✅ Image Text Recognition (Google ML Kit)');
+    buffer.writeln('• ✅ AI Translation (Google Cloud API)');
+    buffer.writeln('• ✅ Multi-language Support');
+    buffer.writeln('• ✅ Real-time Processing');
+
+    buffer.writeln();
+    buffer.writeln('🚀 Experience the power of AI translation!');
+    buffer.writeln('📱 Download TalkUp for instant image & voice translation');
+
+    await _shareText(buffer.toString(), 'TalkUp Scanner Session Summary');
+  }
+
+  /// Quick share method for single button
+  Future<void> quickShare() async {
+    if (messages.isEmpty) {
+      Get.snackbar('No Content to Share', 'Scan some images first!');
+      return;
+    }
+
+    final conversationText = _formatConversationForSharing();
+    await _shareText(conversationText, 'TalkUp Image Scanner Conversation');
+  }
+
 }

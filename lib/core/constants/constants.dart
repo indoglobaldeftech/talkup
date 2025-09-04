@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-const String appName = 'Fotato Driver';
+const String appName = 'talkup';
 const String userData = 'user_data';
 const String isLogin = 'is_login';
 const String appToken = 'token';
