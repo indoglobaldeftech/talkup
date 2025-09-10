@@ -1,0 +1,2 @@
+/Users/apple/Desktop/RamWorkPlace/flutter_project/ashish_project/talkup/android/app/.cxx/Debug/3r1b1a3p/armeabi-v7a/CMakeFiles/edit_cache.dir
+/Users/apple/Desktop/RamWorkPlace/flutter_project/ashish_project/talkup/android/app/.cxx/Debug/3r1b1a3p/armeabi-v7a/CMakeFiles/rebuild_cache.dir

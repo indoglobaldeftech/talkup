@@ -69,7 +69,7 @@ dependencies:
   geolocator:
   geocoding:
   google_maps_flutter:
-#  razorpay_flutter:
+  razorpay_flutter:
   flutter_inappwebview:
   url_launcher:
   path_provider:

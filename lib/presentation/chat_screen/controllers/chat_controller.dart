@@ -40,8 +40,8 @@ class ChatController extends GetxController {
   final RxString detectedLanguage = ''.obs;
 
   // Minutes Management
-  final RxInt totalMinutes = 10.obs;
-  final RxInt remainingMinutes = 10.obs;
+  final RxInt totalMinutes = 0.obs;
+  final RxInt remainingMinutes = 0.obs;
   final RxInt usedMinutesCount = 0.obs;
   final RxBool isVoiceActive = false.obs;
 
@@ -152,11 +152,12 @@ class ChatController extends GetxController {
     }
   }
 
-  void _updateFromCumulativeUsage() {
+  Future<void> _updateFromCumulativeUsage() async {
     int totalUsedMinutes = (_cumulativeUsedSeconds / 60).ceil();
     usedMinutesCount.value = totalUsedMinutes;
     usedTime.value = _formatTime(_cumulativeUsedSeconds);
     remainingMinutes.value = (totalMinutes.value - totalUsedMinutes).clamp(0, totalMinutes.value);
+    print("_cumulativeUsedSeconds--- $_cumulativeUsedSeconds");
   }
 
   String _formatTime(int totalSeconds) {
@@ -568,7 +569,7 @@ class ChatController extends GetxController {
     }
   }
 
-  void _stopListening() {
+  Future<void> _stopListening() async {
     try {
       _speechToText.stop();
       _stopRecordingTimer();
@@ -588,6 +589,9 @@ class ChatController extends GetxController {
       _recordingSeconds = 0;
 
       _updateFromCumulativeUsage();
+      var userID  = await prefs.getString(uuid);
+      authService.updateRemainingMinutes(userID!,usedMinutesCount.value).then((userData) {
+      },);
     } catch (e) {
       printDataLog(key: "Stop Listening Error", value: e.toString());
     }
@@ -663,6 +667,7 @@ class ChatController extends GetxController {
         isSpeaking.value = false;
         isVoiceActive.value = false;
         recognizedText.value = '';
+
       }
     } catch (e) {
       printDataLog(key: "Force Stop Error", value: e.toString());
@@ -940,7 +945,8 @@ class ChatController extends GetxController {
   void loadUserdata() async {
     var userID  = await prefs.getString(uuid);
     authService.getUser(userID!).then((userData) {
-
+      totalMinutes.value = userData!.totalMinutes;
+      remainingMinutes.value = userData!.totalMinutes;
     },);
   }
 
@@ -975,19 +981,19 @@ class ChatController extends GetxController {
     final StringBuffer buffer = StringBuffer();
 
     // Add header
-    buffer.writeln('📸 TalkUp Image Scanner Conversation');
+    buffer.writeln('📸 TalkUp Voice Conversation');
     buffer.writeln('🌐 Powered by Google Cloud Translation API');
     buffer.writeln('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
     buffer.writeln();
 
     // Add conversation stats
     buffer.writeln('📊 CONVERSATION STATS:');
-    buffer.writeln('• Total Scans: ${totalTranslations.value}');
+    buffer.writeln('• Total Voice: ${totalTranslations.value}');
     buffer.writeln('• Languages: ${sourceLanguageName.value} → ${targetLanguageName.value}');
     if (translationConfidence.value > 0) {
       buffer.writeln('• Avg Confidence: ${(translationConfidence.value * 100).toStringAsFixed(1)}%');
     }
-    buffer.writeln('• Scan Time: ${usedTime.value}');
+    buffer.writeln('• VOICE Time: ${usedTime.value}');
     buffer.writeln();
     buffer.writeln('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
     buffer.writeln();
@@ -1001,7 +1007,7 @@ class ChatController extends GetxController {
       }
 
       // Add message number
-      buffer.writeln('📄 SCAN ${i + 1}:');
+      buffer.writeln('📄 VOICE ${i + 1}:');
       buffer.writeln();
 
       if (message.isSender) {
@@ -1277,16 +1283,16 @@ class ChatController extends GetxController {
     }
 
     if (latestOriginal == null) {
-      Get.snackbar('No Scan Results', 'No scan results to share');
+      Get.snackbar('No Voice Results', 'No Voice results to share');
       return;
     }
 
     final StringBuffer buffer = StringBuffer();
-    buffer.writeln('📸 TalkUp Image Scanner Result');
+    buffer.writeln('📸 TalkUp Voice Result');
     buffer.writeln('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
     buffer.writeln();
 
-    buffer.writeln('🔍 SCANNED TEXT (${latestOriginal.language}):');
+    buffer.writeln('🔍 Voice TEXT (${latestOriginal.language}):');
     buffer.writeln('"${latestOriginal.text}"');
     buffer.writeln();
 
@@ -1303,7 +1309,7 @@ class ChatController extends GetxController {
     buffer.writeln();
     buffer.writeln('🚀 Powered by TalkUp - AI Translation App');
 
-    await _shareText(buffer.toString(), 'TalkUp Image Scanner Result');
+    await _shareText(buffer.toString(), 'TalkUp Voice Result');
   }
 
   /// Copy conversation to clipboard
@@ -1327,12 +1333,12 @@ class ChatController extends GetxController {
   Future<void> _shareSummary() async {
     final StringBuffer buffer = StringBuffer();
 
-    buffer.writeln('📸 TalkUp Image Scanner Summary');
+    buffer.writeln('📸 TalkUp Voice Summary');
     buffer.writeln('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
     buffer.writeln();
 
     buffer.writeln('📊 SCAN SESSION RESULTS:');
-    buffer.writeln('• Total Scans: ${totalTranslations.value}');
+    buffer.writeln('• Total Voice: ${totalTranslations.value}');
     buffer.writeln('• Languages: ${sourceLanguageName.value} → ${targetLanguageName.value}');
     buffer.writeln('• Session Time: ${usedTime.value}');
     buffer.writeln('• Remaining Time: $formattedRemainingTime');
@@ -1356,18 +1362,7 @@ class ChatController extends GetxController {
     buffer.writeln('🚀 Experience the power of AI translation!');
     buffer.writeln('📱 Download TalkUp for instant image & voice translation');
 
-    await _shareText(buffer.toString(), 'TalkUp Scanner Session Summary');
-  }
-
-  /// Quick share method for single button
-  Future<void> quickShare() async {
-    if (messages.isEmpty) {
-      Get.snackbar('No Content to Share', 'Scan some images first!');
-      return;
-    }
-
-    final conversationText = _formatConversationForSharing();
-    await _shareText(conversationText, 'TalkUp Image Scanner Conversation');
+    await _shareText(buffer.toString(), 'TalkUp Voice Session Summary');
   }
 
 }

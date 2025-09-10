@@ -1,4 +1,9 @@
 import 'package:get/get.dart';
+import 'package:razorpay_flutter/razorpay_flutter.dart';
+import 'package:talkup/app_export.dart';
+
+import '../../../core/utils/comman_utils.dart';
+import '../../auth_screen/services/firebase_auth_service.dart';
 class PaymentController extends GetxController {
   // Observable variables
   final RxInt totalMinutes = 15.obs;  // Default 15 minutes
@@ -6,6 +11,11 @@ class PaymentController extends GetxController {
   final RxDouble totalAmount = 500.0.obs;
   final RxInt notificationCount = 1.obs;
   final RxBool isProcessingPayment = false.obs;
+  final prefs = Get.find<PrefUtils>();
+  late Razorpay _razorpay;
+  final FirebaseAuthService authService = Get.find<FirebaseAuthService>();
+  final RxString name = "".obs;
+  final RxString phone = "".obs;
   // Time selection methods
   void addTime() {
     totalMinutes.value += 15;  // Add 15 minutes
@@ -48,24 +58,8 @@ class PaymentController extends GetxController {
   // Payment processing
   Future<void> processPayment() async {
     isProcessingPayment.value = true;
-
     try {
-      // Simulate payment processing
-      await Future.delayed(const Duration(seconds: 2));
-
-      // Show success message
-      Get.snackbar(
-        'Payment Successful',
-        'Your payment of ₹${totalAmount.value.toInt()} has been processed successfully!',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Get.theme.primaryColor,
-        colorText: Get.theme.colorScheme.onPrimary,
-        duration: const Duration(seconds: 3),
-      );
-
-      // Reset or navigate to next screen
-      // Get.toNamed('/payment-success');
-
+      openRazorPay();
     } catch (e) {
       Get.snackbar(
         'Payment Failed',
@@ -94,5 +88,67 @@ class PaymentController extends GetxController {
   void onInit() {
     super.onInit();
     _calculateTotal();  // Calculate initial total
+    /// RazorPay....
+    _razorpay = Razorpay();
+    _razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS, _handlePaymentSuccess);
+    _razorpay.on(Razorpay.EVENT_PAYMENT_ERROR, _handlePaymentError);
+    _razorpay.on(Razorpay.EVENT_EXTERNAL_WALLET, _handleExternalWallet);
+    /// end
   }
+
+  void loadUserdata() async {
+    var userID  = await prefs.getString(uuid);
+    authService.getUser(userID!).then((userData) {
+      name.value = userData!.displayName!;
+      phone.value = userData!.phoneNumber!;
+    },);
+  }
+
+  //// razorPay.............
+  void openRazorPay() {
+    double amountInRupees = double.tryParse(totalAmount.value.toString()) ?? 0.0;
+    int amountInPaise = (amountInRupees * 100).toInt();
+    var options = {
+      'key': 'rzp_test_XIb18DVZE16yCn', // Replace with test key for testing
+      'amount': amountInPaise,
+      'name': 'talkup',
+      'description': 'Pay to Talkup',
+      'prefill': {'contact': phone.value, 'email': name.value},
+      'external': {
+        'wallets': ['paytm']
+      }
+    };
+    try {
+      _razorpay.open(options);
+    } catch (e) {
+      debugPrint('Error: $e');
+    }
+  }
+
+  void _handlePaymentSuccess(PaymentSuccessResponse response) {
+    //Payment successful
+    printDataLog(key: "Payment Successful:" , value: "${response.paymentId}");
+
+    // Show success message
+    Get.snackbar(
+      'Payment Successful',
+      'Your payment of ₹${totalAmount.value.toInt()} has been processed successfully!',
+      snackPosition: SnackPosition.BOTTOM,
+      backgroundColor: Colors.green.withOpacity(0.8),
+      colorText: Colors.white,
+      duration: const Duration(seconds: 3),
+    );
+  }
+
+  void _handlePaymentError(PaymentFailureResponse response) {
+    // Payment failed
+    print("Payment Error: ${response.code} | ${response.message}");
+
+  }
+
+  void _handleExternalWallet(ExternalWalletResponse response) {
+    // External wallet selected
+    print("External Wallet: ${response.walletName}");
+  }
+
 }

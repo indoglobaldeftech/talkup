@@ -89,13 +89,14 @@ class ChatScreen extends GetWidget<ChatController> {
                       height: 15,
                     ),
                     const SizedBox(width: 6),
-                    const Text(
-                      'Minutes',
-                      style: TextStyle(
+                    Obx(() => Text(
+                      '${controller.remainingMinutes.value} Min.',
+                      style: const TextStyle(
                         fontSize: 10,
                         color: Colors.grey,
                       ),
-                    ),
+                    )),
+
                   ],
                 ),
               ),
