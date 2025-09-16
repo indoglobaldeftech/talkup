@@ -16,15 +16,16 @@ class DrawerCustomController extends GetxController {
 
   // Menu items
   final List<Map<String, dynamic>> menuItems = [
-    {'title': 'Home', 'icon': Icons.home_outlined, 'route': '/home'},
-    {'title': 'Scan Image', 'icon': Icons.chat_bubble_outline, 'route': '/chat-history'},
+    {'title': 'Talk Now', 'icon': Icons.home_outlined, 'route': '/home'},
+    {'title': 'Image Translate', 'icon': Icons.chat_bubble_outline, 'route': '/chat-history'},
     {'title': 'Add Minutes', 'icon': Icons.translate, 'route': '/translate'},
-    // {'title': 'Voice Settings', 'icon': Icons.mic_outlined, 'route': '/voice-settings'},
-    // {'title': 'Profile', 'icon': Icons.person_outline, 'route': '/profile'},
-    // {'title': 'Subscription', 'icon': Icons.star_outline, 'route': '/subscription'},
-    {'title': 'Help & Support', 'icon': Icons.help_outline, 'route': '/help'},
-    {'title': 'Privacy Policy', 'icon': Icons.privacy_tip_outlined, 'route': '/help'},
-    {'title': 'Logout', 'icon': Icons.logout, 'route': '/logout'},
+    {'title': 'About us', 'icon': Icons.info_outline, 'route': '/home'},
+    {'title': 'Terms Condition', 'icon': Icons.person_outline, 'route': '/home'},
+    {'title': 'Privacy', 'icon': Icons.privacy_tip_outlined, 'route': '/home'},
+    {'title': 'Disclamour', 'icon': Icons.disabled_by_default_outlined, 'route': '/home'},
+    {'title': 'Help', 'icon': Icons.help_outline, 'route': '/help'},
+    {'title': 'My Account', 'icon': Icons.person, 'route': '/help'},
+    {'title': 'Log out', 'icon': Icons.logout, 'route': '/logout'},
   ];
 
   @override

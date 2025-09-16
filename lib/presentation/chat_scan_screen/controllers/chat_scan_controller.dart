@@ -1214,6 +1214,13 @@ class ChatScanController extends GetxController {
     Get.snackbar('Cleared', 'Scanner chat history cleared');
   }
 
+
+
+
+  void moveTOAddMinutes(){
+    _drawerCustomController.selectedIndex.value = 2;
+  }
+
   /// Share conversation to social media apps
   Future<void> shareConversation() async {
     try {

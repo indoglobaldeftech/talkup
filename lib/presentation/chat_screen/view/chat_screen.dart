@@ -21,6 +21,134 @@ class ChatScreen extends GetWidget<ChatController> {
 
   Widget _buildUsageHeader() {
     return Container(
+      height: 45,
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+      color: Colors.white,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          // Time section
+          Row(
+            children: [
+              const Icon(Icons.access_time, size: 20, color: blueColorDark),
+              const SizedBox(width: 8),
+              Obx(() => Text(
+                '${controller.usedTime.value} ',
+                style: const TextStyle(
+                  fontSize: 16,
+                  color: blueColorDark,
+                ),
+              )),
+              _buildActionIcon(
+                ImageConstant.imAddPlus,
+                    () => controller.moveTOAddMinutes(),
+                height: 18,
+              ),
+              SizedBox(width: 10,),
+              _buildActionIcon(
+                ImageConstant.imTalkTime,
+                    () => controller.moveTOAddMinutes(),
+                height: 28,
+              ),
+              const Text("5 Min.",style: TextStyle(fontSize: 14,color: grayColor))
+            ],
+          ),
+          // Action icons
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _buildActionIcon(
+                ImageConstant.imStar,
+                    () => controller.shareConversation(),
+              ),
+              _buildActionIcon(
+                ImageConstant.imshare_new,
+                    () => controller.shareConversation(),
+              ),
+              // Replace _buildActionIcon for three dot with PopupMenuButton directly
+              PopupMenuButton<int>(
+                icon: Image.asset(
+                  ImageConstant.imMore,
+                  height: 18,
+                ),
+                offset: const Offset(0, 40),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20.0),
+                  side: const BorderSide(color: Colors.black12),
+                ),
+                itemBuilder: (context) => [
+                  const PopupMenuItem(
+                    value: 1,
+                    child: Row(
+                      children: [
+                        Icon(Icons.image_search, color: Colors.black),
+                        SizedBox(width: 10),
+                        Text('SCAN IMAGE'),
+                      ],
+                    ),
+                  ),
+                  const PopupMenuItem(
+                    value: 2,
+                    child: Row(
+                      children: [
+                        Icon(Icons.delete_outline, color: Colors.black),
+                        SizedBox(width: 10),
+                        Text('CLEAR CHAT'),
+                      ],
+                    ),
+                  ),
+                  const PopupMenuItem(
+                    value: 3,
+                    child: Row(
+                      children: [
+                        Icon(Icons.copy, color: Colors.black),
+                        SizedBox(width: 10),
+                        Text('COPY CHAT'),
+                      ],
+                    ),
+                  ),
+                  const PopupMenuItem(
+                    value: 4,
+                    child: Row(
+                      children: [
+                        Icon(Icons.chat_bubble_outline, color: Colors.black),
+                        SizedBox(width: 10),
+                        Text('NEW CHAT'),
+                      ],
+                    ),
+                  ),
+                ],
+                onSelected: (value) {
+                  switch (value) {
+                    case 1:
+                      controller.moveToScanScreen();
+                      // Add your scan image logic here
+                      break;
+                    case 2:
+                      controller.clearChat();
+                      // Add your clear chat logic here
+                      break;
+                    case 3:
+                      controller.copyConversation();
+                      // Add your copy chat logic here
+                      break;
+                    case 4:
+                      controller.clearChat();
+                      // Add your new chat logic here
+                      break;
+                  }
+                },
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+
+/*  Widget _buildUsageHeader() {
+    return Container(
       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 12),
       color: Colors.white,
       child: LayoutBuilder(
@@ -29,7 +157,7 @@ class ChatScreen extends GetWidget<ChatController> {
           return Wrap(
             spacing: isSmallScreen ? 8 : 16,
             runSpacing: 8,
-            alignment: WrapAlignment.start,
+            alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               // Time section
@@ -39,7 +167,7 @@ class ChatScreen extends GetWidget<ChatController> {
                   const Icon(Icons.access_time, size: 20, color: blueColorDark),
                   const SizedBox(width: 8),
                   Obx(() => Text(
-                    '${controller.usedTime.value} used',
+                    '${controller.usedTime.value} ',
                     style: const TextStyle(
                       fontSize: 16,
                       color: blueColorDark,
@@ -47,11 +175,26 @@ class ChatScreen extends GetWidget<ChatController> {
                   )),
                 ],
               ),
+              _buildActionIcon(
+                ImageConstant.imAddPlus,
+                    () => controller.moveTOAddMinutes(),
+                height: 18
+              ),
 
+              _buildActionIcon(
+                  ImageConstant.imStar,
+                      () => {
+                  },
+                  height: 18
+              ),
               // Action icons
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  _buildActionIcon(
+                    ImageConstant.imStar,
+                        () => controller.shareConversation(),
+                  ),
                   _buildActionIcon(
                     ImageConstant.imShare,
                         () => controller.shareConversation(),
@@ -105,7 +248,7 @@ class ChatScreen extends GetWidget<ChatController> {
         },
       ),
     );
-  }
+  }*/
 
   Widget _buildActionIcon(String imagePath, VoidCallback onTap, {double height = 24}) {
     return GestureDetector(
@@ -123,6 +266,9 @@ class ChatScreen extends GetWidget<ChatController> {
       ),
     );
   }
+
+
+
 
   /*Widget _buildChatArea() {
     return Expanded(
@@ -197,10 +343,9 @@ class ChatScreen extends GetWidget<ChatController> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    Icons.chat_bubble_outline,
-                    size: 80,
-                    color: Colors.grey.shade400,
+                  CustomImageView(
+                    width: 30,
+                    imagePath: ImageConstant.imStartMic,
                   ),
                   const SizedBox(height: 16),
                   Text(
@@ -209,14 +354,6 @@ class ChatScreen extends GetWidget<ChatController> {
                       fontSize: 18,
                       color: Colors.grey.shade600,
                       fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Tap a microphone to begin translating',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey.shade500,
                     ),
                   ),
                 ],
@@ -436,7 +573,7 @@ class ChatScreen extends GetWidget<ChatController> {
 
         // Timer Display
         const Spacer(),
-        Column(
+       /* Column(
           children: [
             CustomImageView(
               imagePath: ImageConstant.imWatch,
@@ -460,7 +597,7 @@ class ChatScreen extends GetWidget<ChatController> {
               )),
             ),
           ],
-        ),
+        ),*/
         const Spacer(),
 
         // Right Microphone (Target Language) - TOGGLE BUTTON

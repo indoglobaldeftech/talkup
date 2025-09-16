@@ -70,7 +70,7 @@ class ChatController extends GetxController {
   void onInit() {
     super.onInit();
     _initializeServices();
-    _loadWelcomeMessage();
+    //_loadWelcomeMessage();
     _setupRecordingTimeListener();
     loadUserdata();
   }
@@ -865,12 +865,16 @@ class ChatController extends GetxController {
   // ACTION METHODS
   void refresh() {
     messages.clear();
-    _loadWelcomeMessage();
+    //_loadWelcomeMessage();
     Get.snackbar('Refreshed', 'Chat cleared and Google Cloud Translation API ready');
   }
 
   void moveToScanScreen(){
     _drawerCustomController.selectedIndex.value = 1;
+  }
+
+  void moveTOAddMinutes(){
+    _drawerCustomController.selectedIndex.value = 2;
   }
 
   /// Enhanced copy conversation method

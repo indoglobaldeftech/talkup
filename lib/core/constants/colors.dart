@@ -12,6 +12,7 @@ const Color textColorRed = Color(0xffd24b45);
 const Color offerBigColor = Color(0xfffcd29e);
 const Color grayColor = Color(0xff808080);
 const Color grayLightColor = Color(0xff9b9999);
+const Color grayLightExtraColor = Color(0xffc9c7c7);
 
 const Color blueColor = Color(0xff1c57ff);
 const Color blueColorDark = Color(0xff000000);

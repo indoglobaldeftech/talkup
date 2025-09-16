@@ -19,98 +19,137 @@ class ChatScanScreen extends GetWidget<ChatScanController> {
 
   Widget _buildUsageHeader() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      height: 45,
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
       color: Colors.white,
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const Icon(Icons.camera_alt, size: 20, color: blueColorDark),
-          const SizedBox(width: 8),
-          Obx(() => Text(
-            '${controller.usedTime.value} used',
-            style: const TextStyle(
-              fontSize: 16,
-              color: blueColorDark,
-            ),
-          )),
-          const SizedBox(width: 30),
+          // Time section
           Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              GestureDetector(
-                onTap: () => controller.shareConversation(),
-                child: CustomImageView(
-                  imagePath: ImageConstant.imShare,
-                  height: 24,
-                  color: blueColorDark,
-                ),
-              ),
+              const Icon(Icons.access_time, size: 20, color: blueColorDark),
               const SizedBox(width: 8),
-              GestureDetector(
-                onTap: () => controller.copyConversation(),
-                child: CustomImageView(
-                  imagePath: ImageConstant.imCopy,
-                  height: 24,
+              Obx(() => Text(
+                '${controller.usedTime.value} ',
+                style: const TextStyle(
+                  fontSize: 16,
                   color: blueColorDark,
                 ),
-              ),
-              const SizedBox(width: 8),
-              GestureDetector(
-                onTap: () => controller.clearChat(),
-                child: CustomImageView(
-                  imagePath: ImageConstant.imDelete,
-                  height: 24,
-                  color: blueColorDark,
-                ),
-              ),
-              const SizedBox(width: 8),
-              GestureDetector(
-                onTap: () => controller.moveToScanScreen(0),
-                child: CustomImageView(
-                  imagePath: ImageConstant.imTwoMicPNG,
-                  height: 17,
-                  color: blueColorDark,
-                ),
+              )),
+              _buildActionIcon(
+                ImageConstant.imAddPlus,
+                    () => controller.moveTOAddMinutes(),
+                height: 18,
               ),
             ],
           ),
-          const Spacer(),
-          GestureDetector(
-            onTap: () => controller.moveToScanScreen(2),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
-              decoration: BoxDecoration(
-                  color: Colors.grey.shade200,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: blackColor, width: 1)
+          // Action icons
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _buildActionIcon(
+                ImageConstant.imStar,
+                    () => controller.shareConversation(),
               ),
-              child: Row(
-                children: [
-                  CustomImageView(
-                    imagePath: ImageConstant.imAddMinutes,
-                    color: blackColor,
-                    height: 15,
+              _buildActionIcon(
+                ImageConstant.imshare_new,
+                    () => controller.shareConversation(),
+              ),
+              // Replace _buildActionIcon for three dot with PopupMenuButton directly
+              PopupMenuButton<int>(
+                icon: Image.asset(
+                  ImageConstant.imMore,
+                  height: 18,
+                  width: 18,
+                ),
+                offset: const Offset(0, 40),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20.0),
+                  side: const BorderSide(color: Colors.black12),
+                ),
+                itemBuilder: (context) => [
+                  const PopupMenuItem(
+                    value: 1,
+                    child: Row(
+                      children: [
+                        Icon(Icons.image_search, color: Colors.black),
+                        SizedBox(width: 10),
+                        Text('TALK NOW'),
+                      ],
+                    ),
                   ),
-                  const SizedBox(width: 8),
-                  // Obx(() => Text(
-                  //   '${controller.remainingMinutes.value} Minutes',
-                  //   style: const TextStyle(
-                  //     fontSize: 10,
-                  //     color: Colors.grey,
-                  //   ),
-                  // )),
-                  const Text(
-                    'Minutes',
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: Colors.grey,
+                  const PopupMenuItem(
+                    value: 2,
+                    child: Row(
+                      children: [
+                        Icon(Icons.delete_outline, color: Colors.black),
+                        SizedBox(width: 10),
+                        Text('CLEAR CHAT'),
+                      ],
+                    ),
+                  ),
+                  const PopupMenuItem(
+                    value: 3,
+                    child: Row(
+                      children: [
+                        Icon(Icons.copy, color: Colors.black),
+                        SizedBox(width: 10),
+                        Text('COPY CHAT'),
+                      ],
+                    ),
+                  ),
+                  const PopupMenuItem(
+                    value: 4,
+                    child: Row(
+                      children: [
+                        Icon(Icons.chat_bubble_outline, color: Colors.black),
+                        SizedBox(width: 10),
+                        Text('NEW CHAT'),
+                      ],
                     ),
                   ),
                 ],
+                onSelected: (value) {
+                  switch (value) {
+                    case 1:
+                      controller.moveToScanScreen(0);
+                      // Add your scan image logic here
+                      break;
+                    case 2:
+                      controller.clearChat();
+                      // Add your clear chat logic here
+                      break;
+                    case 3:
+                      controller.copyConversation();
+                      // Add your copy chat logic here
+                      break;
+                    case 4:
+                      controller.clearChat();
+                      // Add your new chat logic here
+                      break;
+                  }
+                },
               ),
-            ),
+            ],
           ),
         ],
+      ),
+    );
+  }
+  Widget _buildActionIcon(String imagePath, VoidCallback onTap, {double height = 24}) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(6),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: CustomImageView(
+          imagePath: imagePath,
+          height: height,
+          color: blueColorDark,
+        ),
       ),
     );
   }

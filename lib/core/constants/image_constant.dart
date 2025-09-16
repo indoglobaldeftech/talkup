@@ -20,6 +20,12 @@ class ImageConstant {
   static String imAddMinutes = '$imagePath/add_minutes.svg';
   static String imTwoMicPNG = '$imagePath/two_mic.png';
   static String imTwoScannerPNG = '$imagePath/two_scanner.png';
+  static String imAddPlus = '$imagePath/add_plus.png';
+  static String imStar = '$imagePath/star.png';
+  static String imshare_new = '$imagePath/share_new.png';
+  static String imMore = '$imagePath/more.png';
+  static String imStartMic = '$imagePath/microphone.png';
+  static String imTalkTime = '$imagePath/talking.png';
 
 
 

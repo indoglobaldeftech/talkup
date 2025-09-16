@@ -1,4 +1,5 @@
 import 'package:talkup/app_export.dart';
+import '../../../widgets/custom_image_view.dart';
 import '../controllers/drawer_controller.dart';
 
 class CustomDrawer extends GetWidget<DrawerCustomController> {
@@ -11,6 +12,7 @@ class CustomDrawer extends GetWidget<DrawerCustomController> {
       child: Column(
         children: [
           _buildUserProfileHeader(),
+          const SizedBox(height: 20,),
           Expanded(
             child: _buildMenuItems(),
           ),
@@ -25,21 +27,38 @@ class CustomDrawer extends GetWidget<DrawerCustomController> {
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            grayLightColor,
-            grayLightColor,
-            grayLightColor,
+            grayLightExtraColor,
+            grayLightExtraColor,
+            grayLightExtraColor,
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
       ),
-      child: Padding(
+      child: Container(
+        width: double.maxFinite,
         padding: const EdgeInsets.only(left: 10, right: 10, top: 40, bottom: 10),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            CustomImageView(
+              width: 100,
+              imagePath: ImageConstant.imgLogo,
+            ),
+            const Row(
+              children: [
+                Text(
+                  "V1.0 - BETA",
+                  style: TextStyle(
+                    color: Colors.black,
+                    fontSize: 14,
+                    fontWeight: FontWeight.normal,
+                  ),
+                ),
+              ],
+            )
             // Single Obx for entire user profile section
-            Obx(() => Row(
+           /* Obx(() => Row(
                   children: [
                     Container(
                       width: 50,
@@ -89,7 +108,7 @@ class CustomDrawer extends GetWidget<DrawerCustomController> {
                       ),
                     ),
                   ],
-                )),
+                )),*/
           ],
         ),
       ),
@@ -97,7 +116,6 @@ class CustomDrawer extends GetWidget<DrawerCustomController> {
   }
 
   Widget _buildMenuItems() {
-    // Single Obx wrapping the entire list
     return ListView.builder(
       padding: EdgeInsets.zero,
       itemCount: controller.menuItems.length,
@@ -115,6 +133,9 @@ class CustomDrawer extends GetWidget<DrawerCustomController> {
           },
           child: Container(
             margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: EdgeInsets.only(
+              bottom: (index == 3 || index == 6 || index == 9) ? 40 : 0,
+            ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
@@ -141,7 +162,6 @@ class CustomDrawer extends GetWidget<DrawerCustomController> {
       },
     );
   }
-
   static void showLogout() {
     Get.dialog(
       AlertDialog(
@@ -168,7 +188,6 @@ class CustomDrawer extends GetWidget<DrawerCustomController> {
       barrierDismissible: false,
     );
   }
-
   /// Logout action
   static void _performLogout() {
     // Add your logout logic here
