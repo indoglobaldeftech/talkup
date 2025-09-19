@@ -5,7 +5,7 @@ import '../model/user_model.dart';
 class FirestoreService extends GetxService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  /// Save user data to Firestore
+  ///Save user data to Firestore
   Future<bool> saveUserData(UserModel user) async {
     try {
       print('💾 Saving user data to Firestore...');
@@ -24,7 +24,6 @@ class FirestoreService extends GetxService {
   Future<UserModel?> getUserData(String uid) async {
     try {
       final doc = await _firestore.collection('users').doc(uid).get();
-
       if (doc.exists && doc.data() != null) {
         return UserModel.fromFirestore(doc);
       }
@@ -39,9 +38,7 @@ class FirestoreService extends GetxService {
   Future<bool> updateUserData(String uid, Map<String, dynamic> data) async {
     try {
       data['updatedAt'] = FieldValue.serverTimestamp();
-
       await _firestore.collection('users').doc(uid).update(data);
-
       print('✅ User data updated successfully');
       return true;
     } catch (e) {

@@ -162,6 +162,11 @@ class FirebaseAuthService extends GetxService {
    return _firestoreService.updateRemainingMinutes(uuid,minutesUsed);
   }
 
+  /// Update remaining minutes after usage
+  Future<bool> addMinutesToUser(String uuid,int minutesUsed){
+   return _firestoreService.addMinutesToUser(uuid,minutesUsed);
+  }
+
   /// Resend OTP
   Future<bool> resendOTP({
     required String phoneNumber,

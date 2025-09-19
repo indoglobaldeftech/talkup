@@ -125,19 +125,31 @@ class PaymentController extends GetxController {
     }
   }
 
-  void _handlePaymentSuccess(PaymentSuccessResponse response) {
+  Future<void> _handlePaymentSuccess(PaymentSuccessResponse response) async {
     //Payment successful
-    printDataLog(key: "Payment Successful:" , value: "${response.paymentId}");
+     printDataLog(key: "Payment Successful:" , value: "${response.paymentId}");
+     var userID  = await prefs.getString(uuid);
+     authService.addMinutesToUser(userID!, totalMinutes.value).then((value) {
+       // Show success message
+       Get.snackbar(
+         'Minutes Added Successful',
+         'Your minutes of ₹${totalMinutes.value.toInt()} has been processed successfully!',
+         snackPosition: SnackPosition.BOTTOM,
+         backgroundColor: Colors.green.withOpacity(0.8),
+         colorText: Colors.white,
+         duration: const Duration(seconds: 3),
+       );
+     },).onError((error, stackTrace) {
+       Get.snackbar(
+         'Minutes failed to add',
+         '$error',
+         snackPosition: SnackPosition.BOTTOM,
+         backgroundColor: Colors.red.withOpacity(0.8),
+         colorText: Colors.white,
+         duration: const Duration(seconds: 3),
+       );
+     },);
 
-    // Show success message
-    Get.snackbar(
-      'Payment Successful',
-      'Your payment of ₹${totalAmount.value.toInt()} has been processed successfully!',
-      snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: Colors.green.withOpacity(0.8),
-      colorText: Colors.white,
-      duration: const Duration(seconds: 3),
-    );
   }
 
   void _handlePaymentError(PaymentFailureResponse response) {

@@ -33,7 +33,7 @@ class ChatScreen extends GetWidget<ChatController> {
               const Icon(Icons.access_time, size: 20, color: blueColorDark),
               const SizedBox(width: 8),
               Obx(() => Text(
-                '${controller.usedTime.value} ',
+                '${controller.usedTime} ',
                 style: const TextStyle(
                   fontSize: 16,
                   color: blueColorDark,
@@ -319,6 +319,7 @@ class ChatScreen extends GetWidget<ChatController> {
       ),
     );
   }*/
+
   Widget _buildChatArea() {
     return Expanded(
       child: Container(
@@ -389,7 +390,7 @@ class ChatScreen extends GetWidget<ChatController> {
 
   Widget _buildBottomControlPanel() {
     return Container(
-      padding: const EdgeInsets.only(left: 10, right: 10, bottom: 50, top: 20),
+      padding: const EdgeInsets.only(left: 10, right: 10, bottom: 10, top: 1),
       decoration: BoxDecoration(
         color: Colors.white,
         boxShadow: [
@@ -413,7 +414,7 @@ class ChatScreen extends GetWidget<ChatController> {
           const SizedBox(height: 20),
 
           // Language Selection
-          _buildLanguageSelection(),
+          newLanguageUi(),
         ],
       ),
     );
@@ -507,8 +508,8 @@ class ChatScreen extends GetWidget<ChatController> {
           onTap: () => controller.toggleVoiceRecording(isSource: true),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
-            width: 80,
-            height: 80,
+            width: 70,
+            height: 70,
             margin: const EdgeInsets.only(left: 20),
             decoration: BoxDecoration(
               color: controller.isListeningSource.value
@@ -564,7 +565,6 @@ class ChatScreen extends GetWidget<ChatController> {
             ),
           ),
         )),
-
         // Timer Display
         const Spacer(),
        /* Column(
@@ -593,14 +593,13 @@ class ChatScreen extends GetWidget<ChatController> {
           ],
         ),*/
         const Spacer(),
-
         // Right Microphone (Target Language) - TOGGLE BUTTON
         Obx(() => GestureDetector(
           onTap: () => controller.toggleVoiceRecording(isSource: false),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
-            width: 80,
-            height: 80,
+            width: 70,
+            height: 70,
             margin: const EdgeInsets.only(right: 20),
             decoration: BoxDecoration(
               color: controller.isListeningTarget.value
@@ -655,6 +654,208 @@ class ChatScreen extends GetWidget<ChatController> {
           ),
         )),
       ],
+    );
+  }
+
+  Widget newLanguageUi(){
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: Colors.grey.shade50,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.grey.shade200),
+      ),
+      child: Row(
+        children: [
+          // Source Language
+          Expanded(
+            child: GestureDetector(
+              onTap: () => controller.selectSourceLanguage(),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.grey.withOpacity(0.1),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    Obx(() => Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.blue.shade200, width: 2),
+                      ),
+                      child: Center(
+                        child: Text(
+                          controller.sourceLanguageFlag.value,
+                          style: const TextStyle(fontSize: 16),
+                        ),
+                      ),
+                    )),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Obx(() => Text(
+                            controller.sourceLanguageName.value,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.black87,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          )),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Source',
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: Colors.grey.shade600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(Icons.keyboard_arrow_down,
+                        color: Colors.blue.shade400, size: 20),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          // Language Swap Button
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: GestureDetector(
+              onTap: () {
+                // Swap languages
+                String tempCode = controller.sourceLanguageCode.value;
+                String tempName = controller.sourceLanguageName.value;
+                String tempFlag = controller.sourceLanguageFlag.value;
+
+                controller.sourceLanguageCode.value = controller.targetLanguageCode.value;
+                controller.sourceLanguageName.value = controller.targetLanguageName.value;
+                controller.sourceLanguageFlag.value = controller.targetLanguageFlag.value;
+
+                controller.targetLanguageCode.value = tempCode;
+                controller.targetLanguageName.value = tempName;
+                controller.targetLanguageFlag.value = tempFlag;
+
+                // Show feedback
+                Get.snackbar(
+                  'Languages Swapped',
+                  '${controller.sourceLanguageName.value} ↔ ${controller.targetLanguageName.value}',
+                  snackPosition: SnackPosition.TOP,
+                  duration: const Duration(seconds: 1),
+                  backgroundColor: Colors.blue.withOpacity(0.8),
+                  colorText: Colors.white,
+                  margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                );
+              },
+              child: Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Colors.blue.shade600,
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.blue.withOpacity(0.3),
+                      blurRadius: 6,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: const Icon(
+                  Icons.swap_horiz,
+                  color: Colors.white,
+                  size: 18,
+                ),
+              ),
+            ),
+          ),
+
+          // Target Language
+          Expanded(
+            child: GestureDetector(
+              onTap: () => controller.selectTargetLanguage(),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.grey.withOpacity(0.1),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Icon(Icons.keyboard_arrow_down,
+                        color: Colors.green.shade400, size: 20),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Obx(() => Text(
+                            controller.targetLanguageName.value,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.black87,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.right,
+                          )),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Target',
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: Colors.grey.shade600,
+                            ),
+                            textAlign: TextAlign.right,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Obx(() => Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.green.shade200, width: 2),
+                      ),
+                      child: Center(
+                        child: Text(
+                          controller.targetLanguageFlag.value,
+                          style: const TextStyle(fontSize: 16),
+                        ),
+                      ),
+                    )),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

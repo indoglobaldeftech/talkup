@@ -98,19 +98,11 @@ class ChatController extends GetxController {
         targetLanguage: 'es',
         sourceLanguage: 'en',
       );
-      printDataLog(key: "Google Translate API Test", value: "Success: ${response.translatedText}");
-      /*Get.snackbar(
-        'Google Cloud Translation API',
-        'Connected successfully! Translation confidence: ${response.confidence?.toStringAsFixed(2) ?? 'N/A'}',
-        snackPosition: SnackPosition.TOP,
-        duration: const Duration(seconds: 2),
-        backgroundColor: Colors.green.withOpacity(0.8),
-        colorText: Colors.white,
-      );*/
+      printDataLog(key: "Translate API Test", value: "Success: ${response.translatedText}");
     } catch (e) {
-      printDataLog(key: "Google Translate API Test Error", value: e.toString());
+      printDataLog(key: "Translate API Test Error", value: e.toString());
       Get.snackbar(
-        'Google Cloud Translation API Error',
+        'Translation API Error',
         'Failed to connect: ${e.toString()}',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.red.shade200,
@@ -143,24 +135,23 @@ class ChatController extends GetxController {
     int totalUsedMinutes = (totalUsedSeconds / 60).ceil();
 
     usedMinutesCount.value = totalUsedMinutes;
-    usedTime.value = _formatTime(totalUsedSeconds);
+    usedTime.value = formatTime( remainingMinutes.value - totalUsedSeconds);
     remainingMinutes.value = (totalMinutes.value - totalUsedMinutes).clamp(0, totalMinutes.value);
 
     if (remainingMinutes.value <= 0 && !_isDialogOpen && isVoiceActive.value) {
-
+      _showNoMinutesDialog();
     }
-    _showNoMinutesDialog();
   }
 
   Future<void> _updateFromCumulativeUsage() async {
     int totalUsedMinutes = (_cumulativeUsedSeconds / 60).ceil();
     usedMinutesCount.value = totalUsedMinutes;
-    usedTime.value = _formatTime(_cumulativeUsedSeconds);
+    //usedTime.value = formatTime(_cumulativeUsedSeconds);
     remainingMinutes.value = (totalMinutes.value - totalUsedMinutes).clamp(0, totalMinutes.value);
-    print("_cumulativeUsedSeconds--- $_cumulativeUsedSeconds");
+
   }
 
-  String _formatTime(int totalSeconds) {
+  String formatTime(int totalSeconds) {
     final minutes = (totalSeconds / 60).floor();
     final seconds = totalSeconds % 60;
     return '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
@@ -221,7 +212,7 @@ class ChatController extends GetxController {
   void _loadWelcomeMessage() {
     messages.add(
       ChatMessage(
-        text: 'Welcome to TalkUp Pro! 🚀 Powered by Google Cloud Translation API with 100+ languages and advanced AI features.',
+        text: 'Welcome to TalkUp Pro! 🚀 Powered by Talkup Translation API with 100+ languages and advanced AI features.',
         timestamp: _getCurrentTimestamp(),
         language: 'English',
         isSender: false,
@@ -400,7 +391,7 @@ class ChatController extends GetxController {
 
       Get.snackbar(
         'Recording Started',
-        'Speak now in ${isSource ? sourceLanguageName.value : targetLanguageName.value}... Powered by Google Cloud Translation',
+        'Speak now in ${isSource ? sourceLanguageName.value : targetLanguageName.value}...',
         snackPosition: SnackPosition.TOP,
         duration: const Duration(seconds: 2),
         backgroundColor: Colors.green.withOpacity(0.8),
@@ -473,7 +464,7 @@ class ChatController extends GetxController {
       } else {
         // Show error message in chat
         final errorMessage = ChatMessage(
-          text: '❌ Google Cloud Translation failed. Please try again.',
+          text: '❌ Translation failed. Please try again.',
           timestamp: _getCurrentTimestamp(),
           language: targetName,
           isSender: !isSource,
@@ -483,7 +474,7 @@ class ChatController extends GetxController {
       }
 
     } catch (e) {
-      _showError('Google Cloud Translation failed: ${e.toString()}');
+      _showError('Translation failed: ${e.toString()}');
       printDataLog(key: "Translation Process Error", value: e.toString());
     } finally {
       isTranslating.value = false;
@@ -547,7 +538,7 @@ class ChatController extends GetxController {
       }
 
     } catch (e) {
-      _showError('Google Cloud Translation failed: ${e.toString()}');
+      _showError('Translation failed: ${e.toString()}');
     } finally {
       isTranslating.value = false;
     }
@@ -682,8 +673,8 @@ class ChatController extends GetxController {
               SizedBox(height: 10,),
               ElevatedButton(
                 onPressed:() {
-                  totalMinutes.value = 5;
-                  remainingMinutes.value = 5;
+                  totalMinutes.value = 300;
+                  remainingMinutes.value = 300;
                   Get.back();
                   _isDialogOpen = false;
                 },
@@ -813,7 +804,7 @@ class ChatController extends GetxController {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      '100+ Languages • Google Cloud Translation API',
+                      '100+ Languages',
                       style: TextStyle(
                         fontSize: 12,
                         color: Colors.blue.shade700,
@@ -927,7 +918,7 @@ class ChatController extends GetxController {
   void refresh() {
     messages.clear();
     //_loadWelcomeMessage();
-    Get.snackbar('Refreshed', 'Chat cleared and Google Cloud Translation API ready');
+    Get.snackbar('Refreshed', 'Chat cleared Translation ready');
   }
 
   void moveToScanScreen(){
@@ -1010,8 +1001,9 @@ class ChatController extends GetxController {
   void loadUserdata() async {
     var userID  = await prefs.getString(uuid);
     authService.getUser(userID!).then((userData) {
-      totalMinutes.value = userData!.totalMinutes;
-      remainingMinutes.value = userData!.totalMinutes;
+      totalMinutes.value = userData!.remainingMinutes;
+      remainingMinutes.value = userData!.remainingMinutes;
+      usedTime.value = formatTime(remainingMinutes.value);
     },);
   }
 
@@ -1047,7 +1039,7 @@ class ChatController extends GetxController {
 
     // Add header
     buffer.writeln('📸 TalkUp Voice Conversation');
-    buffer.writeln('🌐 Powered by Google Cloud Translation API');
+    buffer.writeln('🌐 Powered by TalkUp');
     buffer.writeln('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
     buffer.writeln();
 
@@ -1419,7 +1411,7 @@ class ChatController extends GetxController {
     buffer.writeln();
     buffer.writeln('🌟 FEATURES USED:');
     buffer.writeln('• ✅ Image Text Recognition (Google ML Kit)');
-    buffer.writeln('• ✅ AI Translation (Google Cloud API)');
+    buffer.writeln('• ✅ AI Translation');
     buffer.writeln('• ✅ Multi-language Support');
     buffer.writeln('• ✅ Real-time Processing');
 

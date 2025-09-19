@@ -165,10 +165,7 @@ class ChatScanController extends GetxController {
 
   /// Show image picker options (Camera or Gallery)
   void showImagePickerDialog() {
-    if (remainingMinutes.value <= 0) {
-      _showNoMinutesDialog();
-      return;
-    }
+
 
     Get.dialog(
       Dialog(
@@ -449,10 +446,7 @@ class ChatScanController extends GetxController {
 
   /// Alternative: Bottom Sheet Image Picker
   void showImagePickerBottomSheet() {
-    if (remainingMinutes.value <= 0) {
-      _showNoMinutesDialog();
-      return;
-    }
+
 
     Get.bottomSheet(
       Container(
@@ -677,11 +671,6 @@ class ChatScanController extends GetxController {
 
   /// FIXED: Scan image from camera
   Future<void> scanImageFromCamera() async {
-    if (remainingMinutes.value <= 0) {
-      _showNoMinutesDialog();
-      return;
-    }
-
     try {
       print('📸 Starting camera scan...');
       isProcessingImage.value = true;
@@ -712,10 +701,7 @@ class ChatScanController extends GetxController {
 
   /// FIXED: Scan image from gallery
   Future<void> scanImageFromGallery() async {
-    if (remainingMinutes.value <= 0) {
-      _showNoMinutesDialog();
-      return;
-    }
+
 
     try {
       print('📸 Starting gallery scan...');
@@ -1007,7 +993,7 @@ class ChatScanController extends GetxController {
                         ),
                         const SizedBox(width: 8),
                         Icon(Icons.verified, size: 14, color: Colors.green.shade600),
-                        const SizedBox(width: 4),
+                         const SizedBox(width: 4),
                         Text(
                           'Scanner Ready',
                           style: TextStyle(
@@ -1041,90 +1027,6 @@ class ChatScanController extends GetxController {
         ),
       ),
       isScrollControlled: true,
-    );
-  }
-
-  /// Show no minutes dialog
-  void _showNoMinutesDialog() {
-    Get.dialog(
-      AlertDialog(
-        title: Row(
-          children: [
-            Icon(Icons.camera_outlined, color: Colors.red.shade600, size: 28),
-            const SizedBox(width: 12),
-            const Text('No Scanner Time Left'),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'You have used all ${totalMinutes.value} minutes of image scanning features.',
-              style: const TextStyle(fontSize: 16),
-            ),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.blue.shade50,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.blue.shade200),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(Icons.camera_alt, color: Colors.blue.shade600, size: 20),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Image Scanner Stats:',
-                        style: TextStyle(
-                          color: Colors.blue.shade700,
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Total Scans: ${totalTranslations.value}',
-                    style: TextStyle(color: Colors.blue.shade700, fontSize: 12),
-                  ),
-                  if (translationConfidence.value > 0)
-                    Text(
-                      'Avg Confidence: ${(translationConfidence.value * 100).toStringAsFixed(1)}%',
-                      style: TextStyle(color: Colors.blue.shade700, fontSize: 12),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: Text(
-              'Cancel',
-              style: TextStyle(color: Colors.grey.shade600),
-            ),
-          ),
-          ElevatedButton.icon(
-            onPressed: () {
-              Get.back();
-              Get.toNamed('/payment');
-            },
-            icon: const Icon(Icons.add_circle_outline, size: 18),
-            label: const Text('Add Minutes'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.blue,
-              foregroundColor: Colors.white,
-            ),
-          ),
-        ],
-      ),
-      barrierDismissible: false,
     );
   }
 

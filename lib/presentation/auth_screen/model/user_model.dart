@@ -33,8 +33,8 @@ class UserModel {
     this.totalTranslations = 0,
     this.minutesUsed = 0,
     this.status = 'active',
-    this.totalMinutes = 5,          // Default 5 minutes for new users
-    this.remainingMinutes = 5,      // Default 5 minutes remaining
+    this.totalMinutes = 300,          // Default 5 minutes for new users
+    this.remainingMinutes = 300,      // Default 5 minutes remaining
   });
 
   /// Create UserModel from Firebase User with error handling
@@ -57,8 +57,8 @@ class UserModel {
           'autoTTS': true,
           'notifications': true,
         },
-        totalMinutes: 5,        // Give new users 5 free minutes
-        remainingMinutes: 5,    // 5 minutes remaining initially
+        totalMinutes: 300,        // Give new users 5 free minutes
+        remainingMinutes: 300,    // 5 minutes remaining initially
       );
     } catch (e) {
       print('❌ Error creating UserModel from Firebase User: $e');
@@ -69,8 +69,8 @@ class UserModel {
         phoneNumber: firebaseUser.phoneNumber ?? '',
         createdAt: DateTime.now(),
         lastLoginAt: DateTime.now(),
-        totalMinutes: 5,        // Default even in error case
-        remainingMinutes: 5,    // Default even in error case
+        totalMinutes: 300,        // Default even in error case
+        remainingMinutes: 300,    // Default even in error case
       );
     }
   }
@@ -145,8 +145,8 @@ class UserModel {
         totalTranslations: data['totalTranslations'] ?? 0,
         minutesUsed: data['minutesUsed'] ?? 0,
         status: data['status'] ?? 'active',
-        totalMinutes: data['totalMinutes'] ?? 5,          // Read from Firestore
-        remainingMinutes: data['remainingMinutes'] ?? 5,  // Read from Firestore
+        totalMinutes: data['totalMinutes'] ?? 300,          // Read from Firestore
+        remainingMinutes: data['remainingMinutes'] ?? 300,  // Read from Firestore
       );
     } catch (e) {
       print('❌ Error creating UserModel from Firestore: $e');
@@ -158,8 +158,8 @@ class UserModel {
         phoneNumber: '',
         createdAt: now,
         lastLoginAt: now,
-        totalMinutes: 5,        // Default in error case
-        remainingMinutes: 5,    // Default in error case
+        totalMinutes: 300,        // Default in error case
+        remainingMinutes: 300,    // Default in error case
       );
     }
   }

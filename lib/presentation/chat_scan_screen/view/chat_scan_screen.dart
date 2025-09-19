@@ -5,7 +5,6 @@ import '../controllers/chat_scan_controller.dart';
 
 class ChatScanScreen extends GetWidget<ChatScanController> {
   const ChatScanScreen({Key? key}) : super(key: key);
-
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -16,34 +15,14 @@ class ChatScanScreen extends GetWidget<ChatScanController> {
       ],
     );
   }
-
   Widget _buildUsageHeader() {
     return Container(
       height: 45,
-      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 5),
       color: Colors.white,
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          // Time section
-          Row(
-            children: [
-              const Icon(Icons.access_time, size: 20, color: blueColorDark),
-              const SizedBox(width: 8),
-              Obx(() => Text(
-                '${controller.usedTime.value} ',
-                style: const TextStyle(
-                  fontSize: 16,
-                  color: blueColorDark,
-                ),
-              )),
-              _buildActionIcon(
-                ImageConstant.imAddPlus,
-                    () => controller.moveTOAddMinutes(),
-                height: 18,
-              ),
-            ],
-          ),
           // Action icons
           Row(
             mainAxisSize: MainAxisSize.min,
@@ -180,7 +159,7 @@ class ChatScanScreen extends GetWidget<ChatScanController> {
 
   Widget _buildBottomControlPanel() {
     return Container(
-      padding: const EdgeInsets.only(left: 10, right: 10, bottom: 50, top: 10),
+      padding: const EdgeInsets.only(left: 10, right: 10, bottom: 10, top: 10),
       color: Colors.white,
       child: Column(
         children: [
@@ -500,7 +479,6 @@ class ChatScanScreen extends GetWidget<ChatScanController> {
             ),
           ),
 
-          const SizedBox(height: 16),
         ],
       ),
     );
