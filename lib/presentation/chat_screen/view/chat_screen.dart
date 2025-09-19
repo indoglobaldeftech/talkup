@@ -44,13 +44,7 @@ class ChatScreen extends GetWidget<ChatController> {
                     () => controller.moveTOAddMinutes(),
                 height: 18,
               ),
-              SizedBox(width: 10,),
-              _buildActionIcon(
-                ImageConstant.imTalkTime,
-                    () => controller.moveTOAddMinutes(),
-                height: 28,
-              ),
-              const Text("5 Min.",style: TextStyle(fontSize: 14,color: grayColor))
+
             ],
           ),
           // Action icons
@@ -73,7 +67,7 @@ class ChatScreen extends GetWidget<ChatController> {
                 ),
                 offset: const Offset(0, 40),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20.0),
+                  borderRadius: BorderRadius.circular(16.0),
                   side: const BorderSide(color: Colors.black12),
                 ),
                 itemBuilder: (context) => [
@@ -82,8 +76,8 @@ class ChatScreen extends GetWidget<ChatController> {
                     child: Row(
                       children: [
                         Icon(Icons.image_search, color: Colors.black),
-                        SizedBox(width: 10),
-                        Text('SCAN IMAGE'),
+                        SizedBox(width: 5),
+                        Text('Scan Image'),
                       ],
                     ),
                   ),
@@ -92,8 +86,8 @@ class ChatScreen extends GetWidget<ChatController> {
                     child: Row(
                       children: [
                         Icon(Icons.delete_outline, color: Colors.black),
-                        SizedBox(width: 10),
-                        Text('CLEAR CHAT'),
+                        SizedBox(width: 5),
+                        Text('Clear Chat'),
                       ],
                     ),
                   ),
@@ -102,8 +96,8 @@ class ChatScreen extends GetWidget<ChatController> {
                     child: Row(
                       children: [
                         Icon(Icons.copy, color: Colors.black),
-                        SizedBox(width: 10),
-                        Text('COPY CHAT'),
+                        SizedBox(width: 5),
+                        Text('Copy Chat'),
                       ],
                     ),
                   ),
@@ -112,8 +106,8 @@ class ChatScreen extends GetWidget<ChatController> {
                     child: Row(
                       children: [
                         Icon(Icons.chat_bubble_outline, color: Colors.black),
-                        SizedBox(width: 10),
-                        Text('NEW CHAT'),
+                        SizedBox(width: 5),
+                        Text('New Chat'),
                       ],
                     ),
                   ),

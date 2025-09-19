@@ -74,8 +74,8 @@ class ChatScanScreen extends GetWidget<ChatScanController> {
                     child: Row(
                       children: [
                         Icon(Icons.image_search, color: Colors.black),
-                        SizedBox(width: 10),
-                        Text('TALK NOW'),
+                        SizedBox(width: 5),
+                        Text('Talk Now'),
                       ],
                     ),
                   ),
@@ -84,8 +84,8 @@ class ChatScanScreen extends GetWidget<ChatScanController> {
                     child: Row(
                       children: [
                         Icon(Icons.delete_outline, color: Colors.black),
-                        SizedBox(width: 10),
-                        Text('CLEAR CHAT'),
+                        SizedBox(width: 5),
+                        Text('Clear Chat'),
                       ],
                     ),
                   ),
@@ -94,8 +94,8 @@ class ChatScanScreen extends GetWidget<ChatScanController> {
                     child: Row(
                       children: [
                         Icon(Icons.copy, color: Colors.black),
-                        SizedBox(width: 10),
-                        Text('COPY CHAT'),
+                        SizedBox(width: 5),
+                        Text('Copy Chat'),
                       ],
                     ),
                   ),
@@ -104,8 +104,8 @@ class ChatScanScreen extends GetWidget<ChatScanController> {
                     child: Row(
                       children: [
                         Icon(Icons.chat_bubble_outline, color: Colors.black),
-                        SizedBox(width: 10),
-                        Text('NEW CHAT'),
+                        SizedBox(width: 5),
+                        Text('New Chat'),
                       ],
                     ),
                   ),

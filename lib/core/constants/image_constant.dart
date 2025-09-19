@@ -26,6 +26,8 @@ class ImageConstant {
   static String imMore = '$imagePath/more.png';
   static String imStartMic = '$imagePath/microphone.png';
   static String imTalkTime = '$imagePath/talking.png';
+  static String imMicrop = '$imagePath/microp.png';
+  static String imClose = '$imagePath/timeclose.png';
 
 
 

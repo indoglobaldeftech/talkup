@@ -7,6 +7,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:talkup/app_export.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'dart:async';
+import '../../../widgets/custom_image_view.dart';
 import '../../auth_screen/services/firebase_auth_service.dart';
 import '../../dashboard_screen/controllers/drawer_controller.dart';
 import '../model/chat_message.dart';
@@ -63,8 +64,6 @@ class ChatController extends GetxController {
   // Dialog management
   bool _isDialogOpen = false;
   bool _shouldStopOnDialogClose = false;
-
-
 
   @override
   void onInit() {
@@ -148,8 +147,9 @@ class ChatController extends GetxController {
     remainingMinutes.value = (totalMinutes.value - totalUsedMinutes).clamp(0, totalMinutes.value);
 
     if (remainingMinutes.value <= 0 && !_isDialogOpen && isVoiceActive.value) {
-      _showNoMinutesDialog();
+
     }
+    _showNoMinutesDialog();
   }
 
   Future<void> _updateFromCumulativeUsage() async {
@@ -272,7 +272,6 @@ class ChatController extends GetxController {
       if (e is GoogleTranslateException) {
         return 'Translation failed: ${e.message}';
       }
-
       return 'Translation failed: Network error';
     }
   }
@@ -619,34 +618,96 @@ class ChatController extends GetxController {
     _isDialogOpen = true;
     Get.dialog(
       AlertDialog(
-        title: const Row(
-          children: [
-            Icon(Icons.mic_off, color: Colors.red, size: 28),
-            SizedBox(width: 12),
-            Text('Time Expired'),
-          ],
-        ),
-        content: const Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'You have used all minutes of Google Cloud Translation API voice features.',
-              style: TextStyle(fontSize: 16),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Get.back();
-              _isDialogOpen = false;
-            },
-            child: Text(
-              'Done',
-              style: TextStyle(color: Colors.grey.shade600),
-            ),
+        content: Container(
+          height: 400,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(height: 16,),
+              CustomImageView(
+                width: 100,
+                imagePath: ImageConstant.imgLogo,
+              ),
+              SizedBox(height: 25,),
+              const Text(
+                'oops... you do you have talktime',
+                style: TextStyle(fontSize: 16),
+              ),
+              SizedBox(height: 25,),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  CustomImageView(
+                    width: 40,
+                    imagePath: ImageConstant.imMicrop,
+                  ),
+                  SizedBox(width: 16,),
+                  CustomImageView(
+                    width: 40,
+                    imagePath: ImageConstant.imClose,
+                  ),
+                  SizedBox(width: 16,),
+                  CustomImageView(
+                    width: 40,
+                    imagePath: ImageConstant.imMicrop,
+                  ),
+                ],
+              ),
+              SizedBox(height: 16,),
+              ElevatedButton(
+                onPressed:() {
+                   Get.back();
+                   _isDialogOpen = false;
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.black, // Make background transparent
+                  foregroundColor: Colors.white,
+                  shadowColor: Colors.transparent, // Remove default shadow
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  elevation: 0, // Remove elevation to avoid double shadow
+                ),
+                child: const Text(
+                  'Buy Talk Time',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              SizedBox(height: 10,),
+              Text("Our" ,style: TextStyle(color: Colors.black,fontSize: 16),),
+              SizedBox(height: 10,),
+              ElevatedButton(
+                onPressed:() {
+                  totalMinutes.value = 5;
+                  remainingMinutes.value = 5;
+                  Get.back();
+                  _isDialogOpen = false;
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.grey, // Make background transparent
+                  foregroundColor: Colors.white,
+                  shadowColor: Colors.transparent, // Remove default shadow
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  elevation: 0, // Remove elevation to avoid double shadow
+                ),
+                child: const Text(
+                  'Add 5 mintues talktime',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              SizedBox(height: 16,),
+            ],
           ),
-        ],
+        ),
       ),
       barrierDismissible: false,
     ).then((_) {
