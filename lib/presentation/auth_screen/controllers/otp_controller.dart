@@ -94,13 +94,13 @@ class OtpController extends GetxController {
         },
       );
     } catch (e) {
-      Get.snackbar(
-        'Error',
-        e.toString(),
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red.shade200,
-        colorText: Colors.white,
-      );
+      // Get.snackbar(
+      //   'Error',
+      //   e.toString(),
+      //   snackPosition: SnackPosition.BOTTOM,
+      //   backgroundColor: Colors.red.shade200,
+      //   colorText: Colors.white,
+      // );
     } finally {
       isLoading.value = false;
     }

@@ -4,7 +4,9 @@ import 'package:talkup/presentation/chat_screen/bindings/chat_binding.dart';
 import 'package:talkup/presentation/chat_screen/view/chat_screen.dart';
 import 'package:talkup/presentation/dashboard_screen/bindings/drawer_binding.dart';
 import 'package:talkup/presentation/dashboard_screen/view/main_screen.dart';
+import 'package:talkup/presentation/setting/view/review_screen.dart';
 import '../app_export.dart';
+import '../presentation/add_minutes_screen/view/payment_success.dart';
 import '../presentation/auth_screen/bindings/auth_binding.dart';
 import '../presentation/auth_screen/bindings/onboarding_binding.dart';
 import '../presentation/auth_screen/view/login_screen.dart';
@@ -31,7 +33,8 @@ class AppRoutes {
   static const String payment = '/payment';
   static const String onboarding = '/onboarding';
   static const String setting = '/setting';
-
+  static const String paymentSuccess = '/payment_success';
+  static const String feedbackScreen = '/feedback_screen';
 
   static List<GetPage> pages = [
     GetPage(
@@ -96,6 +99,20 @@ class AppRoutes {
     GetPage(
       name: setting,
       page: () =>  const VoiceSettingScreen(),
+      bindings: [
+        VoiceSettingBinding(),
+      ],
+    ),
+    GetPage(
+      name: paymentSuccess,
+      page: () =>  const PaymentSuccess(),
+      bindings: [
+        PaymentBinding(),
+      ],
+    ),
+    GetPage(
+      name: feedbackScreen,
+      page: () =>   FeedbackScreen(),
       bindings: [
         VoiceSettingBinding(),
       ],

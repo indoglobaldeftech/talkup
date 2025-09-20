@@ -13,7 +13,7 @@ import '../../dashboard_screen/controllers/drawer_controller.dart';
 import '../model/chat_message.dart';
 import '../services/google_translate_service.dart';
 
-class ChatController extends GetxController {
+class ChatController extends GetxController with WidgetsBindingObserver {
   // Google Cloud Translation API Service
   late GoogleTranslateService _googleTranslateService;
   final FirebaseAuthService authService = Get.find<FirebaseAuthService>();
@@ -44,6 +44,7 @@ class ChatController extends GetxController {
   final RxInt totalMinutes = 0.obs;
   final RxInt remainingMinutes = 0.obs;
   final RxInt usedMinutesCount = 0.obs;
+  final RxInt usedMinuteUpdate = 0.obs;
   final RxBool isVoiceActive = false.obs;
 
   // Language settings with Google Cloud supported languages
@@ -71,7 +72,24 @@ class ChatController extends GetxController {
     _initializeServices();
     //_loadWelcomeMessage();
     _setupRecordingTimeListener();
+    WidgetsBinding.instance.addObserver(this);
+    print("onInit i am changes....");
     loadUserdata();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _recordingSeconds = 0;
+      _cumulativeUsedSeconds = 0;
+      totalMinutes.value = 0;
+       remainingMinutes.value = 0;
+       usedMinutesCount.value = 0;
+       usedMinuteUpdate.value = 0;
+       isVoiceActive.value = false;
+      loadUserdata();
+      print("didChangeAppLifecycleState i am changes....");
+    }
   }
 
   Future<void> _initializeServices() async {
@@ -119,14 +137,13 @@ class ChatController extends GetxController {
     });
   }
 
-  void _updateRemainingMinutesFromRecordingTime() {
+/*  void _updateRemainingMinutesFromRecordingTime() {
     if (recordingTime.value.isEmpty || recordingTime.value == '00:00') {
       _updateFromCumulativeUsage();
       return;
     }
     final parts = recordingTime.value.split(':');
     if (parts.length != 2) return;
-
     int currentRecordingMins = int.tryParse(parts[0]) ?? 0;
     int currentRecordingSecs = int.tryParse(parts[1]) ?? 0;
     int currentRecordingTotalSeconds = currentRecordingMins * 60 + currentRecordingSecs;
@@ -135,9 +152,10 @@ class ChatController extends GetxController {
     int totalUsedMinutes = (totalUsedSeconds / 60).ceil();
 
     usedMinutesCount.value = totalUsedMinutes;
-    usedTime.value = formatTime( remainingMinutes.value - totalUsedSeconds);
+    print("usedMinutesCount:--- ${usedMinutesCount}");
+    // usedTime.value = formatTime( remainingMinutes.value - totalUsedSeconds);
     remainingMinutes.value = (totalMinutes.value - totalUsedMinutes).clamp(0, totalMinutes.value);
-
+    print("FIRSTTIME LODO:--- ${remainingMinutes}");
     if (remainingMinutes.value <= 0 && !_isDialogOpen && isVoiceActive.value) {
       _showNoMinutesDialog();
     }
@@ -146,9 +164,54 @@ class ChatController extends GetxController {
   Future<void> _updateFromCumulativeUsage() async {
     int totalUsedMinutes = (_cumulativeUsedSeconds / 60).ceil();
     usedMinutesCount.value = totalUsedMinutes;
-    //usedTime.value = formatTime(_cumulativeUsedSeconds);
+    // usedTime.value = formatTime(_cumulativeUsedSeconds);
     remainingMinutes.value = (totalMinutes.value - totalUsedMinutes).clamp(0, totalMinutes.value);
+    print("_updateFromCumulativeUsage--- ${remainingMinutes}");
+    if (remainingMinutes.value <= 0 && !_isDialogOpen && isVoiceActive.value) {
+      _showNoMinutesDialog();
+    }
+  }*/
 
+
+  void _updateRemainingMinutesFromRecordingTime() {
+
+    if (recordingTime.value.isEmpty || recordingTime.value == '00:00') {
+      return;
+    }
+
+    final parts = recordingTime.value.split(':');
+    if (parts.length != 2) return;
+    int currentRecordingMins = int.tryParse(parts[0]) ?? 0;
+    int currentRecordingSecs = int.tryParse(parts[1]) ?? 0;
+    int currentRecordingTotalSeconds = currentRecordingMins * 60 + currentRecordingSecs;
+    int totalAllowedSeconds = totalMinutes.value; // Assuming totalMinutes stored in seconds
+    int newRemainingSeconds = (totalAllowedSeconds - _cumulativeUsedSeconds - currentRecordingTotalSeconds).clamp(0, totalAllowedSeconds);
+    remainingMinutes.value = newRemainingSeconds;
+
+    if (newRemainingSeconds <= 0 && !_isDialogOpen && isVoiceActive.value) {
+      usedTime.value = formatTime(0);
+      usedMinutesCount.value = 0;
+      _showNoMinutesDialog();
+    } else {
+      usedTime.value = formatTime(newRemainingSeconds);
+      usedMinutesCount.value = _cumulativeUsedSeconds + currentRecordingTotalSeconds;
+    }
+  }
+
+// Call this method whenever a recording session is finished to accumulate total seconds
+  void accumulateUsedSeconds(int seconds) {
+    _cumulativeUsedSeconds += seconds;
+    // Ensure cumulative used seconds don't exceed total allowed
+    if (_cumulativeUsedSeconds > totalMinutes.value) {
+      _cumulativeUsedSeconds = totalMinutes.value;
+    }
+  }
+
+
+  Future<void> _updateFromCumulativeUsage() async {
+    var userID  = await prefs.getString(uuid);
+    authService.updateRemainingMinutes(userID!,usedMinutesCount.value).then((userData) {
+    },);
   }
 
   String formatTime(int totalSeconds) {
@@ -223,10 +286,9 @@ class ChatController extends GetxController {
   // CUMULATIVE USAGE TIMER
   void _startCumulativeTimer() {
     if (_cumulativeUsageTimer != null) return;
-
     _cumulativeUsageTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       _cumulativeUsedSeconds++;
-      _updateFromCumulativeUsage();
+     // _updateFromCumulativeUsage();
     });
   }
 
@@ -577,11 +639,7 @@ class ChatController extends GetxController {
       isListeningTarget.value = false;
       recognizedText.value = '';
       _recordingSeconds = 0;
-
-      _updateFromCumulativeUsage();
-      var userID  = await prefs.getString(uuid);
-      authService.updateRemainingMinutes(userID!,usedMinutesCount.value).then((userData) {
-      },);
+       _updateFromCumulativeUsage();
     } catch (e) {
       printDataLog(key: "Stop Listening Error", value: e.toString());
     }
@@ -688,7 +746,7 @@ class ChatController extends GetxController {
                   elevation: 0, // Remove elevation to avoid double shadow
                 ),
                 child: const Text(
-                  'Add 5 mintues talktime',
+                  'Get 15 mins free',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
@@ -995,6 +1053,7 @@ class ChatController extends GetxController {
     } catch (e) {
       printDataLog(key: "OnClose Error", value: e.toString());
     }
+    WidgetsBinding.instance.removeObserver(this);
     super.onClose();
   }
 
@@ -1032,6 +1091,11 @@ class ChatController extends GetxController {
       _showError('Failed to share conversation: ${e.toString()}');
     }
   }
+
+  void reviewScreen(){
+    Get.toNamed(AppRoutes.feedbackScreen);
+  }
+
 
   /// Format conversation messages for sharing
   String _formatConversationForSharing() {

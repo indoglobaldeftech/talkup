@@ -28,6 +28,7 @@ class ImageConstant {
   static String imTalkTime = '$imagePath/talking.png';
   static String imMicrop = '$imagePath/microp.png';
   static String imClose = '$imagePath/timeclose.png';
+  static String imSuccePayment  = '$imagePath/greentick.png';
 
 
 

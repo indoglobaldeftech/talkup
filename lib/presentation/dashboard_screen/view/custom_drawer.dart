@@ -115,7 +115,7 @@ class CustomDrawer extends GetWidget<DrawerCustomController> {
     );
   }
 
-  Widget _buildMenuItems() {
+  /*Widget _buildMenuItems() {
     return ListView.builder(
       padding: EdgeInsets.zero,
       itemCount: controller.menuItems.length,
@@ -161,7 +161,74 @@ class CustomDrawer extends GetWidget<DrawerCustomController> {
         );
       },
     );
+  }*/
+
+  Widget _buildMenuItems() {
+    return ListView.builder(
+      padding: EdgeInsets.zero,
+      itemCount: controller.menuItems.length,
+      itemBuilder: (context, index) {
+        final item = controller.menuItems[index];
+        final isSelected = controller.selectedIndex.value == index;
+
+        // Determine extra bottom padding to create grouping space
+        double bottomPadding = 8;
+
+        if (index == 2 || index == 6) {
+          // After 3rd and 7th item, add extra bottom padding (group separation)
+          bottomPadding = 40;
+        }
+
+        return GestureDetector(
+          onTap: () {
+            if (index != 10) {
+              if(index == 2){
+                Get.snackbar(
+                  '${item[index]}',
+                  'Coming soon.....',
+                  snackPosition: SnackPosition.BOTTOM,
+                  duration: const Duration(seconds: 3),
+                  backgroundColor: Colors.green.withOpacity(0.7),
+                  colorText: Colors.white,
+                );
+                return;
+              }
+              controller.selectMenuItem(index);
+
+            } else {
+              Get.back();
+              showLogout();
+            }
+          },
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: EdgeInsets.only(bottom: bottomPadding),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Icon(
+                  item['icon'],
+                  color: isSelected ? blackColor : Colors.grey[600],
+                  size: 20,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  item['title'],
+                  style: TextStyle(
+                    color: isSelected ? blackColor : Colors.grey[800],
+                    fontSize: 15,
+                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
+
+
   static void showLogout() {
     Get.dialog(
       AlertDialog(

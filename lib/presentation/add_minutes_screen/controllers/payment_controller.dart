@@ -34,6 +34,10 @@ class PaymentController extends GetxController {
     totalAmount.value = (totalMinutes.value * pricePerMinute.value).roundToDouble();
   }
 
+  void continueTalking(){
+    Get.offAllNamed(AppRoutes.mainScreen);
+  }
+
   // Format time display
   String get formattedTime {
     final minutes = totalMinutes.value;
@@ -127,18 +131,10 @@ class PaymentController extends GetxController {
 
   Future<void> _handlePaymentSuccess(PaymentSuccessResponse response) async {
     //Payment successful
-     printDataLog(key: "Payment Successful:" , value: "${response.paymentId}");
      var userID  = await prefs.getString(uuid);
      authService.addMinutesToUser(userID!, totalMinutes.value).then((value) {
        // Show success message
-       Get.snackbar(
-         'Minutes Added Successful',
-         'Your minutes of ₹${totalMinutes.value.toInt()} has been processed successfully!',
-         snackPosition: SnackPosition.BOTTOM,
-         backgroundColor: Colors.green.withOpacity(0.8),
-         colorText: Colors.white,
-         duration: const Duration(seconds: 3),
-       );
+       Get.toNamed(AppRoutes.paymentSuccess);
      },).onError((error, stackTrace) {
        Get.snackbar(
          'Minutes failed to add',

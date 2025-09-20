@@ -90,7 +90,7 @@ class MainScreen extends GetWidget<DrawerCustomController> {
         return const ChatScreen();
       case 1:
         return const ChatScanScreen();
-      case 2:
+      case 9:
         return const PaymentScreen();
       case 3:
         return const VoiceSettingScreen();

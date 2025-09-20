@@ -159,6 +159,7 @@ class FirebaseAuthService extends GetxService {
   }
   /// Update remaining minutes after usage
   Future<bool> updateRemainingMinutes(String uuid,int minutesUsed){
+    print("minutesUsed-- : $minutesUsed");
    return _firestoreService.updateRemainingMinutes(uuid,minutesUsed);
   }
 

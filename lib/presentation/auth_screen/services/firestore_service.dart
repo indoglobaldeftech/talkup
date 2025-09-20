@@ -158,22 +158,40 @@ class FirestoreService extends GetxService {
     }
   }
 
-  /// Update remaining minutes after usage
   Future<bool> updateRemainingMinutes(String uid, int minutesUsed) async {
     try {
-      await _firestore.collection('users').doc(uid).update({
-        'remainingMinutes': FieldValue.increment(-minutesUsed),
-        'minutesUsed': FieldValue.increment(minutesUsed),
-        'updatedAt': FieldValue.serverTimestamp(),
+      final userDocRef = _firestore.collection('users').doc(uid);
+
+      await _firestore.runTransaction((transaction) async {
+        final snapshot = await transaction.get(userDocRef);
+        if (!snapshot.exists) throw Exception("User document not found");
+
+        int currentRemaining = snapshot.get('remainingMinutes') ?? 0;
+        int currentUsed = snapshot.get('minutesUsed') ?? 0;
+
+        // Calculate new remaining (capped at zero)
+        int newRemaining = (currentRemaining - minutesUsed).clamp(0, currentRemaining);
+
+        // Calculate new used minutes
+        int newUsed = currentUsed + minutesUsed;
+
+        // Update fields in transaction
+        transaction.update(userDocRef, {
+          'remainingMinutes': newRemaining,
+          'minutesUsed': newUsed,
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
       });
 
-      print('✅ Deducted $minutesUsed minutes from user $uid');
+      print('✅ Deducted $minutesUsed minutes from user $uid with clamped remaining');
       return true;
     } catch (e) {
       print('❌ Error updating remaining minutes: $e');
       return false;
     }
   }
+
+
 
   /// Reset user minutes (admin function)
   Future<bool> resetUserMinutes(String uid, int newTotal) async {

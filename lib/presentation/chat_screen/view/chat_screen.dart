@@ -33,18 +33,17 @@ class ChatScreen extends GetWidget<ChatController> {
               const Icon(Icons.access_time, size: 20, color: blueColorDark),
               const SizedBox(width: 8),
               Obx(() => Text(
-                '${controller.usedTime} ',
-                style: const TextStyle(
-                  fontSize: 16,
-                  color: blueColorDark,
-                ),
-              )),
+                    '${controller.usedTime} ',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      color: blueColorDark,
+                    ),
+                  )),
               _buildActionIcon(
                 ImageConstant.imAddPlus,
-                    () => controller.moveTOAddMinutes(),
+                () => controller.moveTOAddMinutes(),
                 height: 18,
               ),
-
             ],
           ),
           // Action icons
@@ -53,14 +52,15 @@ class ChatScreen extends GetWidget<ChatController> {
             children: [
               _buildActionIcon(
                 ImageConstant.imStar,
-                    () => controller.shareConversation(),
+                () => controller.shareConversation(),
               ),
               _buildActionIcon(
                 ImageConstant.imshare_new,
-                    () => controller.shareConversation(),
+                () => controller.shareConversation(),
               ),
               // Replace _buildActionIcon for three dot with PopupMenuButton directly
               PopupMenuButton<int>(
+                color: whiteColor,
                 icon: Image.asset(
                   ImageConstant.imMore,
                   height: 18,
@@ -105,9 +105,19 @@ class ChatScreen extends GetWidget<ChatController> {
                     value: 4,
                     child: Row(
                       children: [
-                        Icon(Icons.chat_bubble_outline, color: Colors.black),
+                        Icon(Icons.share_sharp, color: Colors.black),
                         SizedBox(width: 5),
-                        Text('New Chat'),
+                        Text('Share'),
+                      ],
+                    ),
+                  ),
+                  const PopupMenuItem(
+                    value: 5,
+                    child: Row(
+                      children: [
+                        Icon(Icons.reviews_outlined, color: Colors.black),
+                        SizedBox(width: 5),
+                        Text('Review'),
                       ],
                     ),
                   ),
@@ -127,7 +137,11 @@ class ChatScreen extends GetWidget<ChatController> {
                       // Add your copy chat logic here
                       break;
                     case 4:
-                      controller.clearChat();
+                      controller.shareConversation();
+                      // Add your new chat logic here
+                      break;
+                    case 5:
+                      controller.reviewScreen();
                       // Add your new chat logic here
                       break;
                   }
@@ -139,7 +153,6 @@ class ChatScreen extends GetWidget<ChatController> {
       ),
     );
   }
-
 
 /*  Widget _buildUsageHeader() {
     return Container(
@@ -244,7 +257,8 @@ class ChatScreen extends GetWidget<ChatController> {
     );
   }*/
 
-  Widget _buildActionIcon(String imagePath, VoidCallback onTap, {double height = 24}) {
+  Widget _buildActionIcon(String imagePath, VoidCallback onTap,
+      {double height = 24}) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -260,9 +274,6 @@ class ChatScreen extends GetWidget<ChatController> {
       ),
     );
   }
-
-
-
 
   /*Widget _buildChatArea() {
     return Expanded(
@@ -344,7 +355,7 @@ class ChatScreen extends GetWidget<ChatController> {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'Start a conversation',
+                    'Start Talking',
                     style: TextStyle(
                       fontSize: 18,
                       color: Colors.grey.shade600,
@@ -390,7 +401,7 @@ class ChatScreen extends GetWidget<ChatController> {
 
   Widget _buildBottomControlPanel() {
     return Container(
-      padding: const EdgeInsets.only(left: 10, right: 10, bottom: 10, top: 1),
+      padding: const EdgeInsets.only(left: 10, right: 10, bottom: 50, top: 1),
       decoration: BoxDecoration(
         color: Colors.white,
         boxShadow: [
@@ -505,69 +516,72 @@ class ChatScreen extends GetWidget<ChatController> {
       children: [
         // Left Microphone (Source Language) - TOGGLE BUTTON
         Obx(() => GestureDetector(
-          onTap: () => controller.toggleVoiceRecording(isSource: true),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            width: 70,
-            height: 70,
-            margin: const EdgeInsets.only(left: 20),
-            decoration: BoxDecoration(
-              color: controller.isListeningSource.value
-                  ? Colors.red.shade400
-                  : const Color(0xffd4e4ff),
-              shape: BoxShape.circle,
-              boxShadow: controller.isListeningSource.value ? [
-                BoxShadow(
-                  color: Colors.red.withOpacity(0.3),
-                  blurRadius: 20,
-                  spreadRadius: 5,
-                ),
-              ] : [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
-                  blurRadius: 10,
-                  offset: const Offset(0, 5),
-                ),
-              ],
-            ),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Icon(
-                  controller.isListeningSource.value
-                      ? Icons.stop
-                      : Icons.mic_none_outlined,
-                  size: 30,
+              onTap: () => controller.toggleVoiceRecording(isSource: true),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                width: 70,
+                height: 70,
+                margin: const EdgeInsets.only(left: 20),
+                decoration: BoxDecoration(
                   color: controller.isListeningSource.value
-                      ? Colors.white
-                      : blackColor,
+                      ? Colors.red.shade400
+                      : const Color(0xffd4e4ff),
+                  shape: BoxShape.circle,
+                  boxShadow: controller.isListeningSource.value
+                      ? [
+                          BoxShadow(
+                            color: Colors.red.withOpacity(0.3),
+                            blurRadius: 20,
+                            spreadRadius: 5,
+                          ),
+                        ]
+                      : [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 10,
+                            offset: const Offset(0, 5),
+                          ),
+                        ],
                 ),
-                if (controller.isListeningSource.value)
-                  Positioned(
-                    bottom: 8,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        'TAP STOP',
-                        style: TextStyle(
-                          fontSize: 8,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.red.shade400,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Icon(
+                      controller.isListeningSource.value
+                          ? Icons.stop
+                          : Icons.mic_none_outlined,
+                      size: 30,
+                      color: controller.isListeningSource.value
+                          ? Colors.white
+                          : blackColor,
+                    ),
+                    if (controller.isListeningSource.value)
+                      Positioned(
+                        bottom: 8,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            'TAP STOP',
+                            style: TextStyle(
+                              fontSize: 8,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.red.shade400,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        )),
+                  ],
+                ),
+              ),
+            )),
         // Timer Display
         const Spacer(),
-       /* Column(
+        /* Column(
           children: [
             CustomImageView(
               imagePath: ImageConstant.imWatch,
@@ -595,69 +609,72 @@ class ChatScreen extends GetWidget<ChatController> {
         const Spacer(),
         // Right Microphone (Target Language) - TOGGLE BUTTON
         Obx(() => GestureDetector(
-          onTap: () => controller.toggleVoiceRecording(isSource: false),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            width: 70,
-            height: 70,
-            margin: const EdgeInsets.only(right: 20),
-            decoration: BoxDecoration(
-              color: controller.isListeningTarget.value
-                  ? Colors.red.shade400
-                  : Colors.red.shade400,
-              shape: BoxShape.circle,
-              boxShadow: controller.isListeningTarget.value ? [
-                BoxShadow(
-                  color: Colors.red.withOpacity(0.3),
-                  blurRadius: 20,
-                  spreadRadius: 5,
+              onTap: () => controller.toggleVoiceRecording(isSource: false),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                width: 70,
+                height: 70,
+                margin: const EdgeInsets.only(right: 20),
+                decoration: BoxDecoration(
+                  color: controller.isListeningTarget.value
+                      ? Colors.red.shade400
+                      : Colors.red.shade400,
+                  shape: BoxShape.circle,
+                  boxShadow: controller.isListeningTarget.value
+                      ? [
+                          BoxShadow(
+                            color: Colors.red.withOpacity(0.3),
+                            blurRadius: 20,
+                            spreadRadius: 5,
+                          ),
+                        ]
+                      : [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 10,
+                            offset: const Offset(0, 5),
+                          ),
+                        ],
                 ),
-              ] : [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
-                  blurRadius: 10,
-                  offset: const Offset(0, 5),
-                ),
-              ],
-            ),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Icon(
-                  controller.isListeningTarget.value
-                      ? Icons.stop
-                      : Icons.mic,
-                  size: 30,
-                  color: Colors.white,
-                ),
-                if (controller.isListeningTarget.value)
-                  Positioned(
-                    bottom: 8,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        'TAP STOP',
-                        style: TextStyle(
-                          fontSize: 8,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.red.shade400,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Icon(
+                      controller.isListeningTarget.value
+                          ? Icons.stop
+                          : Icons.mic,
+                      size: 30,
+                      color: Colors.white,
+                    ),
+                    if (controller.isListeningTarget.value)
+                      Positioned(
+                        bottom: 8,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            'TAP STOP',
+                            style: TextStyle(
+                              fontSize: 8,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.red.shade400,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        )),
+                  ],
+                ),
+              ),
+            )),
       ],
     );
   }
 
-  Widget newLanguageUi(){
+  Widget newLanguageUi() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
@@ -672,7 +689,8 @@ class ChatScreen extends GetWidget<ChatController> {
             child: GestureDetector(
               onTap: () => controller.selectSourceLanguage(),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(12),
@@ -688,33 +706,34 @@ class ChatScreen extends GetWidget<ChatController> {
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
                     Obx(() => Container(
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.blue.shade200, width: 2),
-                      ),
-                      child: Center(
-                        child: Text(
-                          controller.sourceLanguageFlag.value,
-                          style: const TextStyle(fontSize: 16),
-                        ),
-                      ),
-                    )),
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                                color: Colors.blue.shade200, width: 2),
+                          ),
+                          child: Center(
+                            child: Text(
+                              controller.sourceLanguageFlag.value,
+                              style: const TextStyle(fontSize: 16),
+                            ),
+                          ),
+                        )),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Obx(() => Text(
-                            controller.sourceLanguageName.value,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.black87,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          )),
+                                controller.sourceLanguageName.value,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.black87,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              )),
                           const SizedBox(height: 2),
                           Text(
                             'Source',
@@ -744,9 +763,12 @@ class ChatScreen extends GetWidget<ChatController> {
                 String tempName = controller.sourceLanguageName.value;
                 String tempFlag = controller.sourceLanguageFlag.value;
 
-                controller.sourceLanguageCode.value = controller.targetLanguageCode.value;
-                controller.sourceLanguageName.value = controller.targetLanguageName.value;
-                controller.sourceLanguageFlag.value = controller.targetLanguageFlag.value;
+                controller.sourceLanguageCode.value =
+                    controller.targetLanguageCode.value;
+                controller.sourceLanguageName.value =
+                    controller.targetLanguageName.value;
+                controller.sourceLanguageFlag.value =
+                    controller.targetLanguageFlag.value;
 
                 controller.targetLanguageCode.value = tempCode;
                 controller.targetLanguageName.value = tempName;
@@ -760,7 +782,8 @@ class ChatScreen extends GetWidget<ChatController> {
                   duration: const Duration(seconds: 1),
                   backgroundColor: Colors.blue.withOpacity(0.8),
                   colorText: Colors.white,
-                  margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  margin:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 );
               },
               child: Container(
@@ -790,7 +813,8 @@ class ChatScreen extends GetWidget<ChatController> {
             child: GestureDetector(
               onTap: () => controller.selectTargetLanguage(),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(12),
@@ -813,15 +837,15 @@ class ChatScreen extends GetWidget<ChatController> {
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           Obx(() => Text(
-                            controller.targetLanguageName.value,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.black87,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.right,
-                          )),
+                                controller.targetLanguageName.value,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.black87,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.right,
+                              )),
                           const SizedBox(height: 2),
                           Text(
                             'Target',
@@ -836,19 +860,20 @@ class ChatScreen extends GetWidget<ChatController> {
                     ),
                     const SizedBox(width: 8),
                     Obx(() => Container(
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.green.shade200, width: 2),
-                      ),
-                      child: Center(
-                        child: Text(
-                          controller.targetLanguageFlag.value,
-                          style: const TextStyle(fontSize: 16),
-                        ),
-                      ),
-                    )),
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                                color: Colors.green.shade200, width: 2),
+                          ),
+                          child: Center(
+                            child: Text(
+                              controller.targetLanguageFlag.value,
+                              style: const TextStyle(fontSize: 16),
+                            ),
+                          ),
+                        )),
                   ],
                 ),
               ),
@@ -872,18 +897,18 @@ class ChatScreen extends GetWidget<ChatController> {
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
                   Obx(() => Text(
-                    controller.sourceLanguageFlag.value,
-                    style: const TextStyle(fontSize: 16),
-                  )),
+                        controller.sourceLanguageFlag.value,
+                        style: const TextStyle(fontSize: 16),
+                      )),
                   const Icon(Icons.arrow_drop_down_outlined),
                   Obx(() => Text(
-                    controller.sourceLanguageName.value,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.black87,
-                    ),
-                  )),
+                        controller.sourceLanguageName.value,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.black87,
+                        ),
+                      )),
                 ],
               ),
             ),
@@ -900,18 +925,18 @@ class ChatScreen extends GetWidget<ChatController> {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   Obx(() => Text(
-                    controller.targetLanguageFlag.value,
-                    style: const TextStyle(fontSize: 16),
-                  )),
+                        controller.targetLanguageFlag.value,
+                        style: const TextStyle(fontSize: 16),
+                      )),
                   const Icon(Icons.arrow_drop_down_outlined),
                   Obx(() => Text(
-                    controller.targetLanguageName.value,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.black87,
-                    ),
-                  )),
+                        controller.targetLanguageName.value,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.black87,
+                        ),
+                      )),
                 ],
               ),
             ),

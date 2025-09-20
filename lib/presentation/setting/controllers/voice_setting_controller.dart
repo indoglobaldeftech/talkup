@@ -105,14 +105,6 @@ class VoiceSettingController extends GetxController {
       // Get available locales and voices
       await _getAvailableLocales();
       await _loadAvailableVoices();
-
-      Get.snackbar(
-        'Voice Services Ready',
-        'Speech recognition and text-to-speech initialized successfully',
-        backgroundColor: Colors.green.withOpacity(0.8),
-        colorText: Colors.white,
-        duration: const Duration(seconds: 2),
-      );
     } catch (e) {
       print('❌ Initialization Error: $e');
       Get.snackbar(
