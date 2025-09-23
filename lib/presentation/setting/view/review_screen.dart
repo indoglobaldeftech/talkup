@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get_state_manager/src/simple/get_view.dart';
-
 import '../../../app_export.dart';
 import '../../../core/constants/image_constant.dart';
 import '../../../widgets/custom_image_view.dart';

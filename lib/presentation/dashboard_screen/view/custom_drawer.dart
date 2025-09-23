@@ -170,31 +170,20 @@ class CustomDrawer extends GetWidget<DrawerCustomController> {
       itemBuilder: (context, index) {
         final item = controller.menuItems[index];
         final isSelected = controller.selectedIndex.value == index;
-
         // Determine extra bottom padding to create grouping space
         double bottomPadding = 8;
-
         if (index == 2 || index == 6) {
           // After 3rd and 7th item, add extra bottom padding (group separation)
           bottomPadding = 40;
         }
-
         return GestureDetector(
           onTap: () {
-            if (index != 10) {
+            if (index != 10){
               if(index == 2){
-                Get.snackbar(
-                  '${item[index]}',
-                  'Coming soon.....',
-                  snackPosition: SnackPosition.BOTTOM,
-                  duration: const Duration(seconds: 3),
-                  backgroundColor: Colors.green.withOpacity(0.7),
-                  colorText: Colors.white,
-                );
+                Get.toNamed(AppRoutes.academyScreen);
                 return;
               }
               controller.selectMenuItem(index);
-
             } else {
               Get.back();
               showLogout();

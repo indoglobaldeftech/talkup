@@ -813,7 +813,7 @@ class ChatScanController extends GetxController {
       final response = await _googleTranslateService.translateText(
         text: extractedText,
         sourceLanguage: sourceLanguageCode.value,
-        targetLanguage: targetLanguageCode.value,
+        targetLanguage: sourceLanguageCode.value,
       );
 
       print('✅ Translation response received');

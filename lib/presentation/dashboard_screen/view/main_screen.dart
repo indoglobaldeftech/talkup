@@ -6,6 +6,7 @@ import 'package:talkup/presentation/setting/view/voice_setting_screen.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/image_constant.dart';
 import '../../../widgets/custom_image_view.dart';
+import '../../acadamy/view/acadamy_screen.dart';
 import '../../add_minutes_screen/view/payment_screen.dart';
 import '../controllers/drawer_controller.dart';
 import 'custom_drawer.dart';

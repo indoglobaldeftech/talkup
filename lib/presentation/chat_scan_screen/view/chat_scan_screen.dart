@@ -11,7 +11,8 @@ class ChatScanScreen extends GetWidget<ChatScanController> {
       children: [
         _buildUsageHeader(),
         _buildChatArea(),
-        _buildBottomControlPanel(),
+        //_buildBottomControlPanel(),
+        _buildNewBottomControl()
       ],
     );
   }
@@ -21,9 +22,23 @@ class ChatScanScreen extends GetWidget<ChatScanController> {
       padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 5),
       color: Colors.white,
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.end,
+        mainAxisAlignment: MainAxisAlignment.start,
         children: [
           // Action icons
+          const SizedBox(width: 10,),
+           Row(
+            children: [
+              CustomImageView(
+                width: 25,
+                height: 25,
+                imagePath: ImageConstant.imScanner,
+              ),
+              SizedBox(width: 10,),
+              Text("45"),
+              Icon(Icons.add)
+            ],
+          ),
+          Spacer(),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -478,6 +493,136 @@ class ChatScanScreen extends GetWidget<ChatScanController> {
               ],
             ),
           ),
+
+        ],
+      ),
+    );
+  }
+
+  _buildNewBottomControl() {
+    return Container(
+      padding: const EdgeInsets.only(left: 10, right: 10, bottom: 50, top: 10),
+      color: Colors.white,
+      child: Column(
+        children: [
+          // Scanner Controls
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // Left Scanner (Camera)
+              Obx(() => GestureDetector(
+                onTap: controller.isProcessingImage.value
+                    ? null
+                    : () => controller.showImagePickerBottomSheet(),
+                child: Container(
+                  width: 60,
+                  height: 60,
+                  margin: const EdgeInsets.only(left: 20),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: controller.isProcessingImage.value
+                        ? Colors.grey.shade300
+                        : const Color(0xffd4e4ff),
+                    shape: BoxShape.circle,
+                  ),
+                  child: controller.isProcessingImage.value
+                      ? const CircularProgressIndicator(strokeWidth: 2)
+                      : CustomImageView(
+                    imagePath: ImageConstant.imScanner,
+                  ),
+                ),
+              )),
+              // Timer Display
+              const SizedBox(width: 40,),
+              const Spacer(),
+              const Icon(Icons.arrow_forward),
+              const Spacer(),
+              // Right Scanner (Gallery)
+              Container(
+                width: 150,
+                
+                child: Row(
+                  children: [
+                    // Source Language
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () => controller.selectSourceLanguage(),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Obx(() => Container(
+                                width: 40,
+                                height: 40,
+                                child: Center(
+                                  child: Text(
+                                    controller.sourceLanguageFlag.value,
+                                    style: const TextStyle(fontSize: 26),
+                                  ),
+                                ),
+                              )),
+                              Obx(() => Text(
+                                controller.sourceLanguageName.value,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.black87,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              )),
+                              const SizedBox(height: 2),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 16),
+
+          // Processing Status
+          Obx(() => controller.isTranslating.value
+              ? Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: Colors.blue.shade50,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.blue.shade600,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'Translating with Google Cloud API...',
+                  style: TextStyle(
+                    color: Colors.blue.shade700,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          )
+              : const SizedBox.shrink()),
+
+          const SizedBox(height: 16),
+
+          // Language Selection with Enhanced UI
+
 
         ],
       ),

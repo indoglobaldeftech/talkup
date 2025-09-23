@@ -310,7 +310,7 @@ class ChatController extends GetxController with WidgetsBindingObserver {
       final response = await _googleTranslateService.translateText(
         text: text,
         sourceLanguage: fromLanguage == 'auto' ? null : fromLanguage,
-        targetLanguage: toLanguage,
+        targetLanguage: fromLanguage,
       );
       // Update translation stats
       totalTranslations.value++;

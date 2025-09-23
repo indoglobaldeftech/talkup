@@ -1,3 +1,4 @@
+import 'package:talkup/presentation/acadamy/view/academy_section_screen.dart';
 import 'package:talkup/presentation/add_minutes_screen/bindings/payment_binding.dart';
 import 'package:talkup/presentation/add_minutes_screen/view/payment_screen.dart';
 import 'package:talkup/presentation/chat_screen/bindings/chat_binding.dart';
@@ -6,6 +7,8 @@ import 'package:talkup/presentation/dashboard_screen/bindings/drawer_binding.dar
 import 'package:talkup/presentation/dashboard_screen/view/main_screen.dart';
 import 'package:talkup/presentation/setting/view/review_screen.dart';
 import '../app_export.dart';
+import '../presentation/acadamy/bindings/acadmay_binding.dart';
+import '../presentation/acadamy/view/acadamy_screen.dart';
 import '../presentation/add_minutes_screen/view/payment_success.dart';
 import '../presentation/auth_screen/bindings/auth_binding.dart';
 import '../presentation/auth_screen/bindings/onboarding_binding.dart';
@@ -35,6 +38,8 @@ class AppRoutes {
   static const String setting = '/setting';
   static const String paymentSuccess = '/payment_success';
   static const String feedbackScreen = '/feedback_screen';
+  static const String academyScreen = '/academy_screen';
+  static const String academySelection = '/academy_selection_screen';
 
   static List<GetPage> pages = [
     GetPage(
@@ -84,37 +89,51 @@ class AppRoutes {
     ),
     GetPage(
       name: mainScreen,
-      page: () =>  MainScreen(),
+      page: () => MainScreen(),
       bindings: [
         DrawerBinding(),
       ],
     ),
     GetPage(
       name: payment,
-      page: () =>  const PaymentScreen(),
+      page: () => const PaymentScreen(),
       bindings: [
         PaymentBinding(),
       ],
     ),
     GetPage(
       name: setting,
-      page: () =>  const VoiceSettingScreen(),
+      page: () => const VoiceSettingScreen(),
       bindings: [
         VoiceSettingBinding(),
       ],
     ),
     GetPage(
       name: paymentSuccess,
-      page: () =>  const PaymentSuccess(),
+      page: () => const PaymentSuccess(),
       bindings: [
         PaymentBinding(),
       ],
     ),
     GetPage(
       name: feedbackScreen,
-      page: () =>   FeedbackScreen(),
+      page: () => FeedbackScreen(),
       bindings: [
         VoiceSettingBinding(),
+      ],
+    ),
+    GetPage(
+      name: academyScreen,
+      page: () => AcademyScreen(),
+      bindings: [
+        AcademyBinding(),
+      ],
+    ),
+    GetPage(
+      name: academySelection,
+      page: () => AcademySectionScreen(),
+      bindings: [
+        AcademyBinding(),
       ],
     )
 
