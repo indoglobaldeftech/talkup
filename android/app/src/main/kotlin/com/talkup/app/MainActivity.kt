@@ -1,4 +1,4 @@
-package com.example.fotato_dirver
+package com.talkup.app
 
 import io.flutter.embedding.android.FlutterActivity
 

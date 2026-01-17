@@ -1,4 +1,3 @@
-import 'dart:ui';
 import '../../app_export.dart';
 
 class CustomTextStyle {

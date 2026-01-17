@@ -1,4 +1,5 @@
 // lib/controllers/chat_scan_controller.dart
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -9,7 +10,11 @@ import 'package:share_plus/share_plus.dart';
 import 'dart:async';
 import 'dart:io';
 
+import '../../../app_export.dart';
+import '../../../api_service/api_controller.dart';
 import '../../../core/constants/constants.dart';
+import '../../../core/utils/pref_utils.dart';
+import '../../../widgets/custom_image_view.dart';
 import '../../auth_screen/services/firebase_auth_service.dart';
 import '../../chat_screen/model/chat_message.dart';
 import '../../chat_screen/services/google_translate_service.dart';
@@ -58,13 +63,18 @@ class ChatScanController extends GetxController {
   static const String GOOGLE_TRANSLATE_API_KEY = 'AIzaSyDuRcQnzuT_9bLzGlHCxp3hKL4WM_aoShc';
 
   final DrawerCustomController _drawerCustomController = Get.find<DrawerCustomController>();
+  final ApiController _apiController = Get.find<ApiController>();
+  final PrefUtils prefs = Get.find<PrefUtils>();
 
   @override
   void onInit() {
     super.onInit();
     _initializeServices();
     _loadWelcomeMessage();
+    // Set up usage tracking first with initial values
     _setupUsageTracking();
+    // Load the counter from API when the screen initializes
+    getTotalCounter();
   }
 
   @override
@@ -126,7 +136,9 @@ class ChatScanController extends GetxController {
         int totalUsedMinutes = (_cumulativeUsedSeconds / 60).ceil();
         usedMinutesCount.value = totalUsedMinutes;
         usedTime.value = _formatTime(_cumulativeUsedSeconds);
-        remainingMinutes.value = (totalMinutes.value - totalUsedMinutes).clamp(0, totalMinutes.value);
+        // Only update remaining minutes if this is for time-based usage, not scan counter
+        // For scan counter, we should not modify remainingMinutes based on time
+        // This timer is for voice usage tracking, but we shouldn't affect scan counter here
       }
     });
   }
@@ -165,8 +177,6 @@ class ChatScanController extends GetxController {
 
   /// Show image picker options (Camera or Gallery)
   void showImagePickerDialog() {
-
-
     Get.dialog(
       Dialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -813,7 +823,7 @@ class ChatScanController extends GetxController {
       final response = await _googleTranslateService.translateText(
         text: extractedText,
         sourceLanguage: sourceLanguageCode.value,
-        targetLanguage: sourceLanguageCode.value,
+        targetLanguage: targetLanguageCode.value,
       );
 
       print('✅ Translation response received');
@@ -845,6 +855,9 @@ class ChatScanController extends GetxController {
         await Future.delayed(const Duration(milliseconds: 500));
         messages.add(translatedMessage);
 
+        // Call counter_minus.php API to reduce the counter after successful scan
+        await callCounterMinus();
+
         // Show success feedback with confidence score
         Get.snackbar(
           'Translation Complete! ✅',
@@ -869,6 +882,9 @@ class ChatScanController extends GetxController {
         messages.add(errorMessage);
 
         _showError('Translation returned empty result');
+        
+        // Even if translation failed, we still reduce the counter for the successful image scan
+        await callCounterMinus();
       }
 
     } catch (e) {
@@ -886,6 +902,9 @@ class ChatScanController extends GetxController {
       messages.add(errorMessage);
 
       _showError('Google Cloud Translation failed: ${e.toString()}');
+      
+      // Even if translation failed completely, we still reduce the counter for the successful image scan
+      await callCounterMinus();
     } finally {
       isTranslating.value = false;
     }
@@ -1067,6 +1086,7 @@ class ChatScanController extends GetxController {
   }
 
   /// Action methods
+  @override
   void refresh() {
     messages.clear();
     _loadWelcomeMessage();
@@ -1550,14 +1570,280 @@ class ChatScanController extends GetxController {
 
 
   String get formattedRemainingTime {
-    final minutes = remainingMinutes.value;
-    final hours = minutes ~/ 60;
-    final remainingMins = minutes % 60;
+    // For scan counter, just return the raw count
+    final counter = remainingMinutes.value;
+    return '${counter}';
+  }
 
-    if (hours > 0) {
-      return '${hours}h ${remainingMins}m';
-    } else {
-      return '${remainingMins}m';
+  /// Get total counter from API
+  Future<void> getTotalCounter() async {
+    try {
+      // Get user ID from shared preferences
+      String? userIdString = await prefs.getString('user_id');
+      
+      if (userIdString != null && userIdString.isNotEmpty) {
+        int userId = int.parse(userIdString);
+        
+        // Call the API to get total counter
+        if (kDebugMode) {
+          print('REQUEST: Calling get_total_counter.php API for user ID: $userId');
+          print('REQUEST BODY: {"user_id": $userId}');
+        }
+        
+        final response = await _apiController.getTotalCounter(userId: userId);
+        
+        if (kDebugMode) {
+          print('RESPONSE: get_total_counter.php API response for user ID $userId: $response');
+        }
+        
+        if (response != null) {
+          // Extract the counter value from the response
+          // The API response might have different structures, so we'll check multiple possibilities
+          int counterValue = 0;
+          
+          if (response['status'] == true && response['data'] != null) {
+            // Standard response format
+            counterValue = response['data']['counter']?.toInt() ?? 
+                          response['data']['total_counter']?.toInt() ?? 
+                          response['data']['minutes']?.toInt() ?? 0;
+          } else if (response['counter'] != null) {
+            // Direct counter in response
+            counterValue = response['counter']?.toInt() ?? 0;
+          } else if (response['total_counter'] != null) {
+            // Direct total_counter in response
+            counterValue = response['total_counter']?.toInt() ?? 0;
+          } else {
+            // Try to get counter value directly if it's a simple response
+            counterValue = response['counter']?.toInt() ?? 0;
+          }
+          
+          // Update the counter display
+          _updateCounterDisplay(counterValue);
+        } else {
+          print('❌ Error getting counter: ${response != null ? response['message'] : 'Unknown error'}');
+        }
+      } else {
+        print('❌ User ID not found in preferences');
+      }
+    } catch (e) {
+      print('❌ Error in getTotalCounter: $e');
+    }
+  }
+
+  /// Update the counter display
+  void _updateCounterDisplay(int counterValue) {
+    // Update the counter text in the UI
+    // The API returns the counter value, which we'll use as minutes for display
+    totalMinutes.value = counterValue;
+    remainingMinutes.value = counterValue;
+  }
+  
+  /// Call counter_minus.php API to reduce the counter after image scan
+  Future<void> callCounterMinus() async {
+    try {
+      // Get user ID from shared preferences
+      String? userIdString = await prefs.getString('user_id');
+      
+      if (userIdString != null && userIdString.isNotEmpty) {
+        int userId = int.parse(userIdString);
+        
+        // Get the current counter value and reduce by 1 for the API call
+        int currentCounter = remainingMinutes.value;
+        int counterToReduce = 1; // Always reduce by 1 for each action
+        
+        if (kDebugMode) {
+          print('REQUEST: Calling counter_minus.php API for user ID: $userId, counter: $counterToReduce');
+          print('REQUEST BODY: {"user_id": $userId, "counter": $counterToReduce}');
+        }
+        
+        // Call the counter minus API to reduce by 1
+        final response = await _apiController.counterMinus(userId: userId, counter: counterToReduce);
+        
+        if (kDebugMode) {
+          print('RESPONSE: counter_minus.php API response: $response');
+        }
+        
+        if (response != null) {
+          // Handle the response - if it has a new counter value, update the display
+          int newCounterValue = 0;
+          
+          if (response['status'] == true && response['data'] != null) {
+            // Standard response format - get the updated counter value from the response
+            newCounterValue = response['data']['counter']?.toInt() ?? 
+                              response['data']['total_counter']?.toInt() ?? 
+                              response['data']['minutes']?.toInt() ?? currentCounter - 1;
+          } else if (response['counter'] != null) {
+            // Direct counter in response
+            newCounterValue = response['counter']?.toInt() ?? currentCounter - 1;
+          } else if (response['total_counter'] != null) {
+            // Direct total_counter in response
+            newCounterValue = response['total_counter']?.toInt() ?? currentCounter - 1;
+          } else {
+            // If no counter in response, just reduce by 1 from current value
+            newCounterValue = currentCounter - 1;
+          }
+          
+          // Update the counter display with the new value
+          _updateCounterDisplay(newCounterValue);
+          
+          if (kDebugMode) {
+            print('Counter updated to: $newCounterValue');
+          }
+        } else {
+          print('❌ Error calling counter_minus API: ${response != null ? response['message'] : 'Unknown error'}');
+          // Even if API call fails, we reduce the local counter by 1
+          int newCounterValue = currentCounter - 1;
+          _updateCounterDisplay(newCounterValue);
+          if (kDebugMode) {
+            print('Local counter updated to: $newCounterValue after API failure');
+          }
+        }
+      } else {
+        print('❌ User ID not found in preferences');
+      }
+    } catch (e) {
+      print('❌ Error in callCounterMinus: $e');
+    }
+  }
+
+  // Add a flag to track if dialog is open
+  bool _isDialogOpen = false;
+
+  // Method to show no counter dialog
+  void showNoCounterDialog() {
+    if (_isDialogOpen) return; // Prevent multiple dialogs
+    
+    _isDialogOpen = true;
+    Get.dialog(
+      AlertDialog(
+        content: SizedBox(
+          height: 400,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 16,),
+              CustomImageView(
+                width: 100,
+                imagePath: ImageConstant.imgLogo,
+              ),
+              const SizedBox(height: 25,),
+              const Text(
+                'oops... you do you have counter',
+                style: TextStyle(fontSize: 16),
+              ),
+              const SizedBox(height: 25,),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  CustomImageView(
+                    width: 40,
+                    imagePath: ImageConstant.imMicrop,
+                  ),
+                  const SizedBox(width: 16,),
+                  CustomImageView(
+                    width: 40,
+                    imagePath: ImageConstant.imClose,
+                  ),
+                  const SizedBox(width: 16,),
+                  CustomImageView(
+                    width: 40,
+                    imagePath: ImageConstant.imMicrop,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16,),
+              ElevatedButton(
+                onPressed:() {
+                  // Close the dialog first
+                  Get.back();
+                  _isDialogOpen = false;
+
+                  // Navigate to the counter payment screen (payment gateway)
+                  Get.toNamed('/counter_payment');
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.black, // Make background transparent
+                  foregroundColor: Colors.white,
+                  shadowColor: Colors.transparent, // Remove default shadow
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  elevation: 0, // Remove elevation to avoid double shadow
+                ),
+                child: const Text(
+                  'Buy counter',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10,),
+              const Text("Our" ,style: TextStyle(color: Colors.black,fontSize: 16),),
+              const SizedBox(height: 10,),
+              ElevatedButton(
+                onPressed:() {
+                  _addFreeMinutes();
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.grey, // Make background transparent
+                  foregroundColor: Colors.white,
+                  shadowColor: Colors.transparent, // Remove default shadow
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  elevation: 0, // Remove elevation to avoid double shadow
+                ),
+                child: const Text(
+                  'Get 12 free counter',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16,),
+            ],
+          ),
+        ),
+      ),
+      barrierDismissible: false,
+    ).then((_) {
+      _isDialogOpen = false;
+    });
+  }
+
+  /// Add free minutes to the user's account
+  Future<void> _addFreeMinutes() async {
+    try {
+      Get.back(); // Close the dialog
+      _isDialogOpen = false;
+      
+      String? userId = await prefs.getString('user_id');
+      if (userId == null || userId.isEmpty) {
+        _showError('User not authenticated');
+        return;
+      }
+
+      var response = await _apiController.addFreeCounter(userId: userId, counter: "12");
+
+      if (response != null && response['status'] == true) {
+        // Refresh the counter by calling getTotalCounter
+        await getTotalCounter();
+        
+        Get.snackbar(
+          'Success',
+          '12 free counters added!',
+          snackPosition: SnackPosition.TOP,
+          backgroundColor: Colors.green,
+          colorText: Colors.white,
+        );
+      } else {
+        _showError('Failed to add free counters: ${response != null ? response['message'] : 'Unknown error'}');
+      }
+    } catch (e) {
+      _showError('Error adding free counters: ${e.toString()}');
     }
   }
 }

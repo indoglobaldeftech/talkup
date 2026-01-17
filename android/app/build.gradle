@@ -14,7 +14,6 @@ if (keystorePropertiesFile.exists()) {
 }
 
 
-
 def localProperties = new Properties()
 def localPropertiesFile = rootProject.file('local.properties')
 if (localPropertiesFile.exists()) {
@@ -34,7 +33,7 @@ if (flutterVersionName == null) {
 }
 
 android {
-    namespace = "com.example.fotato_dirver"
+    namespace "com.talkup.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion "27.0.12077973"
     compileOptions {
@@ -48,13 +47,12 @@ android {
     sourceSets {
         main.java.srcDirs += 'src/main/kotlin'
     }
-
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.talkup.voice"
+        applicationId = "com.talkup.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = 23//flutter.minSdkVersion
+        minSdkVersion = flutter.minSdkVersion//flutter.minSdkVersion
         targetSdk = 35//flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
@@ -62,10 +60,12 @@ android {
     // Add signing configurations
     signingConfigs {
         release {
-            keyAlias keystoreProperties['keyAlias']
-            keyPassword keystoreProperties['keyPassword']
-            storeFile keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : null
-            storePassword keystoreProperties['storePassword']
+            if (keystorePropertiesFile.exists()) {
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+                storeFile keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : null
+                storePassword keystoreProperties['storePassword']
+            }
         }
     }
 
@@ -74,7 +74,11 @@ android {
         release {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.release
+            if (keystorePropertiesFile.exists()) {
+                signingConfig = signingConfigs.release
+            } else {
+                signingConfig = signingConfigs.debug
+            }
             minifyEnabled true  // ✅ This is all you need
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
 
@@ -87,6 +91,16 @@ flutter {
 }
 dependencies {
     implementation 'androidx.core:core-ktx:1.12.0' // Ensure Core KTX is up-to-date
-    implementation 'com.google.firebase:firebase-auth:22.3.0' //Firebase
+    
+    // Import the Firebase BoM
+    implementation(platform("com.google.firebase:firebase-bom:34.7.0"))
+    
+    // Add Firebase dependencies without specifying versions
+    implementation 'com.google.firebase:firebase-auth'
+    implementation 'com.google.firebase:firebase-analytics'
+    implementation 'com.google.firebase:firebase-firestore'
+    implementation 'com.google.firebase:firebase-storage'
+    implementation 'com.google.firebase:firebase-messaging'
+    
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4' // Add desugaring library
 }

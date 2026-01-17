@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:talkup/app_export.dart';
 import '../controller/acadamy_controller.dart';
 class AcademySectionScreen extends GetView<AcademyController> {
+  const AcademySectionScreen({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(

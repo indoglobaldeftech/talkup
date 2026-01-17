@@ -4,12 +4,10 @@ import 'package:gradient_borders/input_borders/gradient_outline_input_border.dar
 
 import '../app_export.dart'; // Replace this with actual imports if needed
 
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 class CustomTextFormField extends StatelessWidget {
   const CustomTextFormField({
-    Key? key,
+    super.key,
     this.alignment,
     this.width,
     this.height,
@@ -38,7 +36,8 @@ class CustomTextFormField extends StatelessWidget {
     this.maxLength = 50,
     this.inputFormatters,
     this.cursorColor,
-  }) : super(key: key);
+    this.onFieldSubmitted,
+  });
 
   final Alignment? alignment;
   final double? width;
@@ -68,6 +67,7 @@ class CustomTextFormField extends StatelessWidget {
   final FormFieldValidator<String>? validator;
   final List<TextInputFormatter>? inputFormatters;
   final Color? cursorColor;
+  final Function(String)? onFieldSubmitted;
 
   @override
   Widget build(BuildContext context) {
@@ -89,6 +89,7 @@ class CustomTextFormField extends StatelessWidget {
         validator: validator,
         readOnly: readOnly,
         inputFormatters: inputFormatters,
+        onFieldSubmitted: onFieldSubmitted,
       ),
     );
 
@@ -139,4 +140,3 @@ class CustomTextFormField extends StatelessWidget {
     );
   }
 }
-

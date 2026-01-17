@@ -3,7 +3,7 @@ import '../../../app_export.dart';
 import '../../../widgets/custom_image_view.dart';
 import '../controllers/intro_controller.dart';
 class IntroScreen extends GetWidget<IntroController> {
-  const IntroScreen({Key? key}) : super(key: key);
+  const IntroScreen({super.key});
   @override
   Widget build(BuildContext context) {
     return Scaffold(

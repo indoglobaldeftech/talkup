@@ -3,37 +3,45 @@ import 'package:get/get.dart';
 import '../../../core/constants/constants.dart';
 import '../controllers/voice_setting_controller.dart';
 
-class VoiceSettingScreen extends GetWidget<VoiceSettingController> {
-  const VoiceSettingScreen({Key? key}) : super(key: key);
+class VoiceSettingScreen extends GetView<VoiceSettingController> {
+  const VoiceSettingScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // Initialize controller
-    return SafeArea(
-      child: Scaffold(
-        backgroundColor: Colors.grey.shade50,
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _buildVoiceTestSection(controller),
-              const SizedBox(height: 20),
-              _buildVoiceSelectionSection(controller),
-              const SizedBox(height: 20),
-              _buildTextDisplaySection(controller),
-              const SizedBox(height: 20),
-              _buildLanguageSection(controller),
-              const SizedBox(height: 20),
-              _buildVoiceControlsSection(controller),
-              const SizedBox(height: 20),
-              _buildSettingsSection(controller),
-              const SizedBox(height: 20),
-              _buildActionButtons(controller),
-            ],
+    // Initialize controller if not already registered
+    if (!Get.isRegistered<VoiceSettingController>()) {
+      Get.put<VoiceSettingController>(VoiceSettingController());
+    }
+    
+    return GetBuilder<VoiceSettingController>(
+      builder: (controller) {
+        return SafeArea(
+          child: Scaffold(
+            backgroundColor: Colors.grey.shade50,
+            body: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _buildVoiceTestSection(controller),
+                  const SizedBox(height: 20),
+                  _buildVoiceSelectionSection(controller),
+                  const SizedBox(height: 20),
+                  _buildTextDisplaySection(controller),
+                  const SizedBox(height: 20),
+                  _buildLanguageSection(controller),
+                  const SizedBox(height: 20),
+                  _buildVoiceControlsSection(controller),
+                  const SizedBox(height: 20),
+                  _buildSettingsSection(controller),
+                  const SizedBox(height: 20),
+                  _buildActionButtons(controller),
+                ],
+              ),
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -812,7 +820,7 @@ class VoiceSettingScreen extends GetWidget<VoiceSettingController> {
             subtitle: const Text('Automatically translate recognized speech'),
             value: controller.autoTranslate.value,
             onChanged: (value) => controller.toggleAutoTranslate(),
-            activeColor: Colors.blue.shade600,
+            activeThumbColor: Colors.blue.shade600,
             contentPadding: EdgeInsets.zero,
           )),
 
@@ -822,7 +830,7 @@ class VoiceSettingScreen extends GetWidget<VoiceSettingController> {
             subtitle: const Text('Automatically speak translated text'),
             value: controller.autoSpeak.value,
             onChanged: (value) => controller.toggleAutoSpeak(),
-            activeColor: Colors.green.shade600,
+            activeThumbColor: Colors.green.shade600,
             contentPadding: EdgeInsets.zero,
           )),
         ],

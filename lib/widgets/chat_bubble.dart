@@ -7,16 +7,18 @@ class ChatBubble extends StatelessWidget {
   final bool isSender;
   final VoidCallback? onReplay;
   final bool isTranslated;
+  final int? recordingDuration; // New parameter for recording duration
 
   const ChatBubble({
-    Key? key,
+    super.key,
     required this.message,
     required this.timestamp,
     required this.language,
     required this.isSender,
     this.onReplay,
     this.isTranslated = false,
-  }) : super(key: key);
+    this.recordingDuration,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +42,7 @@ class ChatBubble extends StatelessWidget {
             BoxShadow(
               color: Colors.black.withOpacity(0.05),
               blurRadius: 5,
-              offset: const Offset(0, 2),
+              offset:  Offset(0, 2),
             ),
           ],
         ),
@@ -57,34 +59,34 @@ class ChatBubble extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Row(
-              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Expanded(
-                  child: Text(
-                    '$language · $timestamp',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w400,
-                      color: isSender ? Colors.green.shade600 : Colors.grey.shade600,
-                    ),
-                  ),
-                ),
-                if (isTranslated)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: Colors.blue.shade100,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      'Translated',
+                // Left side: time and duration in format "1:24 am ( 2 sec. )"
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    // Show time only (HH:MM AM/PM) without date in lowercase
+                    Text(
+                      _formatTimeOnly(timestamp).toLowerCase(),
                       style: TextStyle(
-                        fontSize: 10,
-                        color: Colors.blue.shade700,
-                        fontWeight: FontWeight.w500,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w400,
+                        color: isSender ? Colors.green.shade600 : Colors.grey.shade600,
                       ),
                     ),
-                  ),
+                    // Show recording duration in parentheses with "sec." format
+                    if (recordingDuration != null && recordingDuration! > 0)
+                      Text(
+                        ' ( ${recordingDuration} sec )',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w400,
+                          color: isSender ? Colors.green.shade600 : Colors.grey.shade600,
+                        ),
+                      ),
+                  ],
+                ),
+                // Right side: speaker icon
                 if (onReplay != null)
                   GestureDetector(
                     onTap: onReplay,
@@ -103,5 +105,13 @@ class ChatBubble extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  // Helper method to extract only time from timestamp
+  String _formatTimeOnly(String fullTimestamp) {
+    // Assuming timestamp format is "HH:MM AM/PM · DD MMM YYYY"
+    // We only want to show "HH:MM AM/PM"
+    final parts = fullTimestamp.split(' · ');
+    return parts.isNotEmpty ? parts[0] : fullTimestamp;
   }
 }

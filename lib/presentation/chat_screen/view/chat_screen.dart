@@ -5,7 +5,8 @@ import '../../../widgets/chat_bubble.dart';
 import '../controllers/chat_controller.dart';
 
 class ChatScreen extends GetWidget<ChatController> {
-  const ChatScreen({Key? key}) : super(key: key);
+  const ChatScreen({super.key});
+
   static final ScrollController _scrollController = ScrollController();
 
   @override
@@ -33,17 +34,18 @@ class ChatScreen extends GetWidget<ChatController> {
               const Icon(Icons.access_time, size: 20, color: blueColorDark),
               const SizedBox(width: 8),
               Obx(() => Text(
-                    '${controller.usedTime} ',
+                    '${_formatApiTimeForDisplay(controller.remainingMinutes.value)} ',
                     style: const TextStyle(
                       fontSize: 16,
                       color: blueColorDark,
                     ),
                   )),
-              _buildActionIcon(
-                ImageConstant.imAddPlus,
-                () => controller.moveTOAddMinutes(),
-                height: 18,
-              ),
+              Obx(() => _buildAddTalkTimeButton(
+                    _isTimeZero()
+                        ? () => controller.moveTOAddMinutes()
+                        : null,
+                    _isTimeZero(),
+                  )),
             ],
           ),
           // Action icons
@@ -257,10 +259,10 @@ class ChatScreen extends GetWidget<ChatController> {
     );
   }*/
 
-  Widget _buildActionIcon(String imagePath, VoidCallback onTap,
-      {double height = 24}) {
+  Widget _buildActionIcon(String imagePath, VoidCallback? onTap,
+      {double height = 24, bool isEnabled = true}) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: isEnabled ? onTap : null,
       child: Container(
         padding: const EdgeInsets.all(6),
         decoration: BoxDecoration(
@@ -269,10 +271,65 @@ class ChatScreen extends GetWidget<ChatController> {
         child: CustomImageView(
           imagePath: imagePath,
           height: height,
-          color: blueColorDark,
+          color: isEnabled ? blueColorDark : Colors.grey,
         ),
       ),
     );
+  }
+
+  Widget _buildAddTalkTimeButton(VoidCallback? onTap, bool isEnabled) {
+    return GestureDetector(
+      onTap: isEnabled ? () => controller.showNoMinutesDialog() : null,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: isEnabled ? const Color(0xFF01B0F1) : const Color(0xFFC5D9F2),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.add, color: Colors.white, size: 16),
+            SizedBox(width: 4),
+            Text(
+              'Add talk time',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _formatApiTimeForDisplay(int minutes) {
+    // Use the stored API time string to get the MM:SS format
+    // The controller stores the original API time string in HH:MM:SS format
+    String timeString = controller.remainingTimeFromApi.value;
+    List<String> parts = timeString.split(':');
+    if (parts.length >= 3) {
+      // Return MM:SS format
+      return "${parts[1]}:${parts[2]}";
+    }
+    // Fallback to minutes if format is invalid
+    return "${minutes.toString().padLeft(2, '0')}:00";
+  }
+
+  bool _isTimeZero() {
+    // Check if the remaining time from API is zero (00:00:00)
+    String timeString = controller.remainingTimeFromApi.value;
+    List<String> parts = timeString.split(':');
+    if (parts.length >= 3) {
+      int hours = int.tryParse(parts[0]) ?? 0;
+      int minutes = int.tryParse(parts[1]) ?? 0;
+      int seconds = int.tryParse(parts[2]) ?? 0;
+      return hours == 0 && minutes == 0 && seconds == 0;
+    }
+    // Fallback to checking remaining minutes if format is invalid
+    return controller.remainingMinutes.value <= 0;
   }
 
   /*Widget _buildChatArea() {
@@ -378,6 +435,13 @@ class ChatScreen extends GetWidget<ChatController> {
                 timestamp: message.timestamp,
                 language: message.language,
                 isSender: message.isSender,
+                onReplay: () => controller.speakTranslation(
+                    message.text,
+                    message.isSender
+                        ? controller.sourceLanguageCode.value
+                        : controller.targetLanguageCode.value),
+                isTranslated: message.isTranslated,
+                recordingDuration: message.recordingDuration,
               );
             },
           );
@@ -417,7 +481,7 @@ class ChatScreen extends GetWidget<ChatController> {
           // Recognition status
           _buildRecognitionStatus(),
 
-          const SizedBox(height: 16),
+          SizedBox(height: 16),
 
           // Microphone Controls
           _buildMicrophoneControls(),
@@ -433,13 +497,44 @@ class ChatScreen extends GetWidget<ChatController> {
 
   Widget _buildRecognitionStatus() {
     return Obx(() {
+      if (controller.isDeductingTime.value) {
+        return Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  valueColor: AlwaysStoppedAnimation(Colors.blue.shade600),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'Processing time deduction...',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w500,
+                    color: Colors.blue.shade700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      }
+      
       if (controller.isTranslating.value) {
         return Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: Colors.blue.shade50,
+            // color: Colors.blue.shade50,
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: Colors.blue.shade200),
+            // border: Border.all(color: Colors.blue.shade200),
           ),
           child: Row(
             children: [
@@ -581,31 +676,88 @@ class ChatScreen extends GetWidget<ChatController> {
             )),
         // Timer Display
         const Spacer(),
-        /* Column(
+/*
+       Column(
           children: [
-            CustomImageView(
-              imagePath: ImageConstant.imWatch,
-              height: 24,
+            ElevatedButton(
+              onPressed: () {
+                controller.showNoMinutesDialog();
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF01B0F1), // #01B0F1
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                elevation: 0,
+              ),
+              child: const Text(
+                "+ Talk Time",
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
+                ),
+              ),
             ),
             const SizedBox(height: 8),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: BoxDecoration(
-                color: Colors.grey.shade100,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: Colors.grey.shade300),
+              padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center, // center horizontally
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Obx(() => Text(
+                    "${controller.recordingTime.value} mnts",
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black87,
+                    ),
+                  ),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    "No translation time available \nAdd talk time",
+                    textAlign: TextAlign.center,     // ensure center text
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xFF585858),   // <-- New color
+                    ),
+                  ),
+                ],
               ),
-              child: Obx(() => Text(
-                controller.recordingTime.value,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black87,
-                ),
-              )),
-            ),
+            )
           ],
-        ),*/
+        ),
+*/
+
+        /*Column(
+            children: [
+              CustomImageView(
+                imagePath: ImageConstant.imWatch,
+                height: 24,
+              ),
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade100,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Colors.grey.shade300),
+                ),
+                child: Obx(() => Text(
+                  controller.recordingTime.value,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
+                  ),
+                )),
+              ),
+            ],
+          ),*/
         const Spacer(),
         // Right Microphone (Target Language) - TOGGLE BUTTON
         Obx(() => GestureDetector(
@@ -928,7 +1080,7 @@ class ChatScreen extends GetWidget<ChatController> {
                         controller.targetLanguageFlag.value,
                         style: const TextStyle(fontSize: 16),
                       )),
-                  const Icon(Icons.arrow_drop_down_outlined),
+                  Icon(Icons.arrow_drop_down_outlined),
                   Obx(() => Text(
                         controller.targetLanguageName.value,
                         style: const TextStyle(

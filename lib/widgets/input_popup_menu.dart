@@ -2,14 +2,13 @@ import '../app_export.dart';
 
 class InputDropdownList extends StatelessWidget {
   const InputDropdownList(
-      {Key? key,
+      {super.key,
        this.labelText,
          this.valueText,
          this.valueStyle,
           this.items,
          required this.onPressed,
-         this.selectedValue})
-      : super(key: key);
+         this.selectedValue});
 
   final String? labelText;
   final String? valueText;

@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'dart:convert';
 import 'dart:async';
 
 import '../../../core/constants/constants.dart';
-import '../../../core/utils/comman_utils.dart';
 import '../../../core/utils/debug_helper.dart';
 import '../../../core/utils/pref_utils.dart';
 import '../../../routes/app_routes.dart';
@@ -67,7 +65,7 @@ class OtpController extends GetxController {
       if (otp.isEmpty || otp.length != 6) {
         Get.snackbar(
           'Error',
-          'Please enter valid 4-digit OTP',
+          'Please enter valid 6-digit OTP',
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: Colors.red,
           colorText: Colors.white,
@@ -81,7 +79,10 @@ class OtpController extends GetxController {
           _firestoreService.saveUserData(user);
           Get.snackbar('Success', 'Account created and data saved!');
           prefs.setValue(uuid, user.uid);
-          Get.toNamed(AppRoutes.onboarding);
+          // Pop the current screen on success as per user preference
+          Get.back();
+          // Navigate to main screen after successful verification
+          Get.offAllNamed(AppRoutes.mainScreen);
         },
         onError: (error) {
           Get.snackbar(

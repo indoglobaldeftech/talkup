@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:talkup/app_export.dart';
 import '../controller/acadamy_controller.dart';
 import 'language_dropdown_widget.dart';
 
 class AcademyScreen extends GetView<AcademyController> {
+  const AcademyScreen({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(

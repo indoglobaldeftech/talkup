@@ -53,6 +53,7 @@ class FirestoreService extends GetxService {
       await _firestore.collection('users').doc(uid).update({
         'lastLoginAt': FieldValue.serverTimestamp(),
       });
+      print('✅ Last login updated successfully');
     } catch (e) {
       print('❌ Error updating last login: $e');
     }
@@ -64,6 +65,7 @@ class FirestoreService extends GetxService {
       await _firestore.collection('users').doc(uid).update({
         'totalTranslations': FieldValue.increment(1),
       });
+      print('✅ Translation count incremented successfully');
     } catch (e) {
       print('❌ Error incrementing translation count: $e');
     }
@@ -75,6 +77,7 @@ class FirestoreService extends GetxService {
       await _firestore.collection('users').doc(uid).update({
         'minutesUsed': FieldValue.increment(minutes),
       });
+      print('✅ Minutes used updated successfully');
     } catch (e) {
       print('❌ Error updating minutes used: $e');
     }

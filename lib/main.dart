@@ -5,10 +5,17 @@ import 'app_export.dart';
 import 'app_themes.dart';
 import 'core/utils/initial_bindings.dart';
 import 'localization/app_localization.dart';
+import 'api_service/api_controller.dart';
+import 'core/utils/notification_service.dart';
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Initialize Firebase
   await Firebase.initializeApp();
+  // Initialize notification service
+  await NotificationService.initialize();
+  // Check for initial notification when app starts
+  await NotificationService.checkForInitialNotification();
   // Register dependencies
   _initializeDependencies();
   runApp(const MyApp());
@@ -16,9 +23,11 @@ void main() async {
 
 // Initialize all dependencies
 void _initializeDependencies() {
+  // Register ApiController first
+  Get.put<ApiController>(ApiController(), permanent: true);
   // Register FirestoreService first
   Get.put<FirestoreService>(FirestoreService(), permanent: true);
-  // Register FirebaseAuthService (depends on FirestoreService)
+  // Register FirebaseAuthService (depends on FirestoreService and ApiController)
   Get.put<FirebaseAuthService>(FirebaseAuthService(), permanent: true);
 }
 

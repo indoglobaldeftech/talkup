@@ -9,7 +9,6 @@ import 'package:lottie/lottie.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:crypto/crypto.dart';
 import '../../app_export.dart';
-import '../network/connectivity.dart';
 import 'comman_model.dart';
 import 'text_style.dart';
 

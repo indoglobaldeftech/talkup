@@ -6,18 +6,20 @@ import 'package:speech_to_text/speech_to_text.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:talkup/app_export.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:async';
 import '../../../widgets/custom_image_view.dart';
 import '../../auth_screen/services/firebase_auth_service.dart';
 import '../../dashboard_screen/controllers/drawer_controller.dart';
 import '../model/chat_message.dart';
 import '../services/google_translate_service.dart';
-
+import '../../../api_service/api_controller.dart';
 class ChatController extends GetxController with WidgetsBindingObserver {
   // Google Cloud Translation API Service
   late GoogleTranslateService _googleTranslateService;
   final FirebaseAuthService authService = Get.find<FirebaseAuthService>();
   final DrawerCustomController _drawerCustomController = Get.find<DrawerCustomController>();
+  final ApiController _apiController = Get.find<ApiController>();
   final prefs = Get.find<PrefUtils>();
   // Services
   late SpeechToText _speechToText;
@@ -25,14 +27,22 @@ class ChatController extends GetxController with WidgetsBindingObserver {
   // API Key (Store securely in production)
   static const String GOOGLE_TRANSLATE_API_KEY = 'AIzaSyDuRcQnzuT_9bLzGlHCxp3hKL4WM_aoShc';
 
+  // Constants for local storage keys
+  static const String PREF_USED_TIME = 'chat_used_time';
+  static const String PREF_CUMULATIVE_SECONDS = 'chat_cumulative_seconds';
+  static const String PREF_TOTAL_MINUTES = 'chat_total_minutes';
+  static const String PREF_REMAINING_MINUTES = 'chat_remaining_minutes';
+
   // Observable variables
   final RxList<ChatMessage> messages = <ChatMessage>[].obs;
   final RxString usedTime = '00:00'.obs;
   final RxString recordingTime = '00:00'.obs;
+  final RxString remainingTimeFromApi = '00:00:00'.obs; // Store the original time string from API
   final RxBool isListeningSource = false.obs;
   final RxBool isListeningTarget = false.obs;
   final RxBool isTranslating = false.obs;
   final RxBool isSpeaking = false.obs;
+  final RxBool isDeductingTime = false.obs;
   final RxString recognizedText = ''.obs;
 
   // Translation stats
@@ -45,9 +55,7 @@ class ChatController extends GetxController with WidgetsBindingObserver {
   final RxInt remainingMinutes = 0.obs;
   final RxInt usedMinutesCount = 0.obs;
   final RxInt usedMinuteUpdate = 0.obs;
-  final RxBool isVoiceActive = false.obs;
-
-  // Language settings with Google Cloud supported languages
+  final RxBool isVoiceActive = false.obs;  // Language settings with Google Cloud supported languages
   final RxString sourceLanguageName = 'English'.obs;
   final RxString sourceLanguageFlag = '🇺🇸'.obs;
   final RxString sourceLanguageCode = 'en'.obs;
@@ -64,7 +72,7 @@ class ChatController extends GetxController with WidgetsBindingObserver {
 
   // Dialog management
   bool _isDialogOpen = false;
-  bool _shouldStopOnDialogClose = false;
+  final bool _shouldStopOnDialogClose = false;
 
   @override
   void onInit() {
@@ -74,24 +82,26 @@ class ChatController extends GetxController with WidgetsBindingObserver {
     _setupRecordingTimeListener();
     WidgetsBinding.instance.addObserver(this);
     print("onInit i am changes....");
-    loadUserdata();
+    _loadTimerData().then((hasLocalData) {
+      print("onInit - hasLocalData: $hasLocalData");
+    }); // Load timer data from local storage first
+    loadUserdata(); // Then load user data from Firebase
   }
-
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       _recordingSeconds = 0;
       _cumulativeUsedSeconds = 0;
-      totalMinutes.value = 0;
-       remainingMinutes.value = 0;
-       usedMinutesCount.value = 0;
-       usedMinuteUpdate.value = 0;
-       isVoiceActive.value = false;
+      isVoiceActive.value = false;
+      // Don't reset totalMinutes, remainingMinutes, and usedMinutesCount to zero
+      // They should be preserved from local storage or loaded from Firebase
       loadUserdata();
+      _loadTimerData().then((hasLocalData) {
+        print("didChangeAppLifecycleState - hasLocalData: $hasLocalData");
+      }); // Also reload timer data to ensure consistency
       print("didChangeAppLifecycleState i am changes....");
     }
   }
-
   Future<void> _initializeServices() async {
     // Initialize Google Cloud Translation API Service
     _googleTranslateService = GoogleTranslateService(apiKey: GOOGLE_TRANSLATE_API_KEY);
@@ -137,43 +147,12 @@ class ChatController extends GetxController with WidgetsBindingObserver {
     });
   }
 
-/*  void _updateRemainingMinutesFromRecordingTime() {
-    if (recordingTime.value.isEmpty || recordingTime.value == '00:00') {
-      _updateFromCumulativeUsage();
-      return;
-    }
-    final parts = recordingTime.value.split(':');
-    if (parts.length != 2) return;
-    int currentRecordingMins = int.tryParse(parts[0]) ?? 0;
-    int currentRecordingSecs = int.tryParse(parts[1]) ?? 0;
-    int currentRecordingTotalSeconds = currentRecordingMins * 60 + currentRecordingSecs;
 
-    int totalUsedSeconds = _cumulativeUsedSeconds + currentRecordingTotalSeconds;
-    int totalUsedMinutes = (totalUsedSeconds / 60).ceil();
-
-    usedMinutesCount.value = totalUsedMinutes;
-    print("usedMinutesCount:--- ${usedMinutesCount}");
-    // usedTime.value = formatTime( remainingMinutes.value - totalUsedSeconds);
-    remainingMinutes.value = (totalMinutes.value - totalUsedMinutes).clamp(0, totalMinutes.value);
-    print("FIRSTTIME LODO:--- ${remainingMinutes}");
-    if (remainingMinutes.value <= 0 && !_isDialogOpen && isVoiceActive.value) {
-      _showNoMinutesDialog();
-    }
-  }
-
-  Future<void> _updateFromCumulativeUsage() async {
-    int totalUsedMinutes = (_cumulativeUsedSeconds / 60).ceil();
-    usedMinutesCount.value = totalUsedMinutes;
-    // usedTime.value = formatTime(_cumulativeUsedSeconds);
-    remainingMinutes.value = (totalMinutes.value - totalUsedMinutes).clamp(0, totalMinutes.value);
-    print("_updateFromCumulativeUsage--- ${remainingMinutes}");
-    if (remainingMinutes.value <= 0 && !_isDialogOpen && isVoiceActive.value) {
-      _showNoMinutesDialog();
-    }
-  }*/
 
 
   void _updateRemainingMinutesFromRecordingTime() {
+    // Save timer data whenever it's updated
+    _saveTimerData();
 
     if (recordingTime.value.isEmpty || recordingTime.value == '00:00') {
       return;
@@ -184,34 +163,103 @@ class ChatController extends GetxController with WidgetsBindingObserver {
     int currentRecordingMins = int.tryParse(parts[0]) ?? 0;
     int currentRecordingSecs = int.tryParse(parts[1]) ?? 0;
     int currentRecordingTotalSeconds = currentRecordingMins * 60 + currentRecordingSecs;
-    int totalAllowedSeconds = totalMinutes.value; // Assuming totalMinutes stored in seconds
-    int newRemainingSeconds = (totalAllowedSeconds - _cumulativeUsedSeconds - currentRecordingTotalSeconds).clamp(0, totalAllowedSeconds);
-    remainingMinutes.value = newRemainingSeconds;
+    
+    // Calculate used time but don't update remaining minutes locally
+    usedTime.value = formatTime(currentRecordingTotalSeconds);
+    usedMinutesCount.value = currentRecordingTotalSeconds;
+  }
 
-    if (newRemainingSeconds <= 0 && !_isDialogOpen && isVoiceActive.value) {
-      usedTime.value = formatTime(0);
-      usedMinutesCount.value = 0;
-      _showNoMinutesDialog();
-    } else {
-      usedTime.value = formatTime(newRemainingSeconds);
-      usedMinutesCount.value = _cumulativeUsedSeconds + currentRecordingTotalSeconds;
+// Call this method whenever a recording session is finished to deduct time via API
+  Future<void> accumulateUsedSeconds(int seconds) async {
+    // Set the time deduction flag to show loader
+    isDeductingTime.value = true;
+    printDataLog(key: "Time Deduction", value: "Starting time deduction process");
+    
+    try {
+      // Convert seconds to HH:MM:SS format
+      final hours = (seconds / 3600).floor();
+      final minutes = ((seconds % 3600) / 60).floor();
+      final secs = seconds % 60;
+      
+      final timeString = '${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
+      
+      // Call the deduct user time API
+      var userID = await prefs.getString(uuid);
+      if (userID != null) {
+        final response = await _apiController.deductUserTime(userId: int.parse(userID), time: timeString);
+        
+        if (response != null && response['status'] == true) {
+          // Reload user data to get updated remaining time
+          loadUserdata();
+          
+          printDataLog(key: "Time Deduction", value: "Successfully deducted $timeString from user ID $userID");
+        } else {
+          printDataLog(key: "Time Deduction Error", value: "Failed to deduct time: ${response != null ? response['message'] : 'Unknown error'}");
+          // Even if deduction failed, reload user data to get current time
+          loadUserdata();
+        }
+      }
+    } catch (e) {
+      printDataLog(key: "Time Deduction API Error", value: "Error calling deductUserTime API: $e");
+    } finally {
+      // Always hide the loader when done
+      isDeductingTime.value = false;
+      printDataLog(key: "Time Deduction", value: "Finished time deduction process, hiding loader");
     }
   }
 
-// Call this method whenever a recording session is finished to accumulate total seconds
-  void accumulateUsedSeconds(int seconds) {
-    _cumulativeUsedSeconds += seconds;
-    // Ensure cumulative used seconds don't exceed total allowed
-    if (_cumulativeUsedSeconds > totalMinutes.value) {
-      _cumulativeUsedSeconds = totalMinutes.value;
+
+
+
+  /// Add free minutes method
+  void _addFreeMinutes() async {
+    try {
+      // Close the dialog first
+      Get.back();
+      _isDialogOpen = false;
+      
+      var userID = await prefs.getString(uuid);
+      if (userID != null) {
+        final response = await _apiController.addFreeMinutes(userId: int.parse(userID), freeTime: "00:05:00");
+        
+        if (response != null && response['status'] == true) {
+          // Update local values
+          totalMinutes.value += 5;
+          remainingMinutes.value += 5;
+          
+          Get.snackbar(
+            'Success',
+            '5 free minutes added successfully!',
+            snackPosition: SnackPosition.BOTTOM,
+            backgroundColor: Colors.green,
+            colorText: Colors.white,
+          );
+          
+          // Refresh the timer data
+          _saveTimerData();
+          
+          // Reload total time from API to get updated values
+          loadUserdata();
+        } else {
+          Get.snackbar(
+            'Error',
+            'Failed to add free minutes. Please try again.',
+            snackPosition: SnackPosition.BOTTOM,
+            backgroundColor: Colors.red,
+            colorText: Colors.white,
+          );
+        }
+      }
+    } catch (e) {
+      print("Error adding free minutes: $e");
+      Get.snackbar(
+        'Error',
+        'Failed to add free minutes. Please try again.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
     }
-  }
-
-
-  Future<void> _updateFromCumulativeUsage() async {
-    var userID  = await prefs.getString(uuid);
-    authService.updateRemainingMinutes(userID!,usedMinutesCount.value).then((userData) {
-    },);
   }
 
   String formatTime(int totalSeconds) {
@@ -288,6 +336,8 @@ class ChatController extends GetxController with WidgetsBindingObserver {
     if (_cumulativeUsageTimer != null) return;
     _cumulativeUsageTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       _cumulativeUsedSeconds++;
+      // Save timer data periodically
+      _saveTimerData();
      // _updateFromCumulativeUsage();
     });
   }
@@ -310,7 +360,7 @@ class ChatController extends GetxController with WidgetsBindingObserver {
       final response = await _googleTranslateService.translateText(
         text: text,
         sourceLanguage: fromLanguage == 'auto' ? null : fromLanguage,
-        targetLanguage: fromLanguage,
+        targetLanguage: toLanguage,
       );
       // Update translation stats
       totalTranslations.value++;
@@ -344,16 +394,15 @@ class ChatController extends GetxController with WidgetsBindingObserver {
 
   // VOICE RECORDING WITH GOOGLE CLOUD TRANSLATION
   Future<void> toggleVoiceRecording({required bool isSource}) async {
-    if (remainingMinutes.value <= 0) {
-      if (!_isDialogOpen) {
-        _showNoMinutesDialog();
-      }
+    // Check if remaining time is zero (00:00:00) and show dialog
+    if (remainingTimeFromApi.value == '00:00:00') {
+      _showNoMinutesDialog();
       return;
     }
-
+    
     // Check if already listening to this source
     if (isSource && isListeningSource.value) {
-      _stopListening();
+      await _stopListening();
       Get.snackbar(
         'Recording Stopped',
         'Source language recording stopped',
@@ -364,7 +413,7 @@ class ChatController extends GetxController with WidgetsBindingObserver {
       );
       return;
     } else if (!isSource && isListeningTarget.value) {
-      _stopListening();
+      await _stopListening();
       Get.snackbar(
         'Recording Stopped',
         'Target language recording stopped',
@@ -389,7 +438,7 @@ class ChatController extends GetxController with WidgetsBindingObserver {
 
     // Stop any other recording first
     if (isListeningSource.value || isListeningTarget.value) {
-      _stopListening();
+      await _stopListening();
       await Future.delayed(const Duration(milliseconds: 500));
     }
 
@@ -397,11 +446,8 @@ class ChatController extends GetxController with WidgetsBindingObserver {
   }
 
   Future<void> startListening({required bool isSource}) async {
-    if (remainingMinutes.value <= 0) {
-      _showNoMinutesDialog();
-      return;
-    }
-
+    // Removed the dialog popup when remaining minutes are zero
+    // Proceed directly to start listening regardless of remaining minutes
     // Set listening state
     if (isSource) {
       isListeningSource.value = true;
@@ -418,7 +464,7 @@ class ChatController extends GetxController with WidgetsBindingObserver {
       final isAvailable = await _speechToText.initialize();
       if (!isAvailable) {
         _showError('Speech recognition not available on this device');
-        _stopListening();
+        await _stopListening();
         return;
       }
 
@@ -427,7 +473,7 @@ class ChatController extends GetxController with WidgetsBindingObserver {
 
       if (languageInfo == null) {
         _showError('Language not supported for speech recognition');
-        _stopListening();
+        await _stopListening();
         return;
       }
 
@@ -440,7 +486,7 @@ class ChatController extends GetxController with WidgetsBindingObserver {
 
           if (result.finalResult && result.recognizedWords.isNotEmpty) {
             await _processVoiceInputWithGoogleCloud(result.recognizedWords, isSource);
-            _stopListening();
+            await _stopListening();
           }
         },
         localeId: languageInfo['locale']!,
@@ -463,7 +509,7 @@ class ChatController extends GetxController with WidgetsBindingObserver {
     } catch (e) {
       printDataLog(key: "Voice Recording Error", value: e.toString());
       _showError('Voice recognition failed: ${e.toString()}');
-      _stopListening();
+      await _stopListening();
     }
   }
 
@@ -472,20 +518,22 @@ class ChatController extends GetxController with WidgetsBindingObserver {
     if (spokenText.trim().isEmpty) return;
 
     isTranslating.value = true;
-
+    printDataLog(key: "Translation Process", value: "Starting translation process");
+    
     try {
       final sourceCode = isSource ? sourceLanguageCode.value : targetLanguageCode.value;
       final targetCode = isSource ? targetLanguageCode.value : sourceLanguageCode.value;
       final sourceName = isSource ? sourceLanguageName.value : targetLanguageName.value;
       final targetName = isSource ? targetLanguageName.value : sourceLanguageName.value;
 
-      // Add original message to chat
+      // Add original message to chat with recording duration
       final originalMessage = ChatMessage(
         text: spokenText,
         timestamp: _getCurrentTimestamp(),
         language: sourceName,
         isSender: isSource,
         originalText: spokenText,
+        recordingDuration: _recordingSeconds,
       );
       messages.add(originalMessage);
 
@@ -512,7 +560,7 @@ class ChatController extends GetxController with WidgetsBindingObserver {
         messages.add(translatedMessage);
 
         // Speak the translation using TTS
-        await _speakTranslation(translatedText, targetCode);
+        await speakTranslation(translatedText, targetCode);
 
         // Show success feedback with confidence score
         /*Get.snackbar(
@@ -540,6 +588,7 @@ class ChatController extends GetxController with WidgetsBindingObserver {
       printDataLog(key: "Translation Process Error", value: e.toString());
     } finally {
       isTranslating.value = false;
+      printDataLog(key: "Translation Process", value: "Translation process completed, isTranslating: ${isTranslating.value}");
     }
   }
 
@@ -550,9 +599,7 @@ class ChatController extends GetxController with WidgetsBindingObserver {
       _showNoMinutesDialog();
       return;
     }
-
     isTranslating.value = true;
-
     try {
       // Add user's typed message
       final userMessage = ChatMessage(
@@ -586,7 +633,7 @@ class ChatController extends GetxController with WidgetsBindingObserver {
         messages.add(translatedMessage);
 
         // Speak translation
-        await _speakTranslation(translatedText, targetLanguageCode.value);
+        await speakTranslation(translatedText, targetLanguageCode.value);
 
         /*// Show confidence score
         Get.snackbar(
@@ -606,7 +653,7 @@ class ChatController extends GetxController with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _speakTranslation(String text, String languageCode) async {
+  Future<void> speakTranslation(String text, String languageCode) async {
     if (text.trim().isEmpty || isSpeaking.value) return;
 
     try {
@@ -622,12 +669,21 @@ class ChatController extends GetxController with WidgetsBindingObserver {
   }
 
   Future<void> _stopListening() async {
+    printDataLog(key: "Stop Listening", value: "Starting stop listening process, current recognizedText: '${recognizedText.value}'");
     try {
+      // First, stop speech recognition to prevent any further result updates
       _speechToText.stop();
+      
+      // Clear recognized text immediately to prevent any further display
+      printDataLog(key: "Stop Listening", value: "Clearing recognizedText: '${recognizedText.value}'");
+      recognizedText.value = '';
+      printDataLog(key: "Stop Listening", value: "After clearing recognizedText: '${recognizedText.value}'");
+      
       _stopRecordingTimer();
 
       if (_recordingSeconds > 0) {
-        _cumulativeUsedSeconds += _recordingSeconds;
+        // Deduct the recorded time via API
+        await accumulateUsedSeconds(_recordingSeconds);
       }
 
       if (!isSpeaking.value) {
@@ -637,9 +693,17 @@ class ChatController extends GetxController with WidgetsBindingObserver {
 
       isListeningSource.value = false;
       isListeningTarget.value = false;
-      recognizedText.value = '';
       _recordingSeconds = 0;
-       _updateFromCumulativeUsage();
+      
+      // Ensure all loading flags are reset
+      isTranslating.value = false;
+      isDeductingTime.value = false;
+      
+      printDataLog(key: "Stop Listening", value: "Flags reset - isTranslating: ${isTranslating.value}, isDeductingTime: ${isDeductingTime.value}, recognizedText: '${recognizedText.value}'");
+       
+       // Save timer data when stopping listening
+       _saveTimerData();
+       printDataLog(key: "Stop Listening", value: "Completed stop listening process");
     } catch (e) {
       printDataLog(key: "Stop Listening Error", value: e.toString());
     }
@@ -667,22 +731,22 @@ class ChatController extends GetxController with WidgetsBindingObserver {
     _isDialogOpen = true;
     Get.dialog(
       AlertDialog(
-        content: Container(
+        content: SizedBox(
           height: 400,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              SizedBox(height: 16,),
+              const SizedBox(height: 16,),
               CustomImageView(
                 width: 100,
                 imagePath: ImageConstant.imgLogo,
               ),
-              SizedBox(height: 25,),
+              const SizedBox(height: 25,),
               const Text(
                 'oops... you do you have talktime',
                 style: TextStyle(fontSize: 16),
               ),
-              SizedBox(height: 25,),
+              const SizedBox(height: 25,),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.center,
@@ -691,23 +755,27 @@ class ChatController extends GetxController with WidgetsBindingObserver {
                     width: 40,
                     imagePath: ImageConstant.imMicrop,
                   ),
-                  SizedBox(width: 16,),
+                  const SizedBox(width: 16,),
                   CustomImageView(
                     width: 40,
                     imagePath: ImageConstant.imClose,
                   ),
-                  SizedBox(width: 16,),
+                  const SizedBox(width: 16,),
                   CustomImageView(
                     width: 40,
                     imagePath: ImageConstant.imMicrop,
                   ),
                 ],
               ),
-              SizedBox(height: 16,),
+              const SizedBox(height: 16,),
               ElevatedButton(
                 onPressed:() {
-                   Get.back();
-                   _isDialogOpen = false;
+                  // Close the dialog first
+                  Get.back();
+                  _isDialogOpen = false;
+                  
+                  // Navigate to the add minutes screen (payment gateway)
+                  Get.toNamed(AppRoutes.payment);
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.black, // Make background transparent
@@ -726,15 +794,12 @@ class ChatController extends GetxController with WidgetsBindingObserver {
                   ),
                 ),
               ),
-              SizedBox(height: 10,),
-              Text("Our" ,style: TextStyle(color: Colors.black,fontSize: 16),),
-              SizedBox(height: 10,),
+              const SizedBox(height: 10,),
+              const Text("Our" ,style: TextStyle(color: Colors.black,fontSize: 16),),
+              const SizedBox(height: 10,),
               ElevatedButton(
                 onPressed:() {
-                  totalMinutes.value = 300;
-                  remainingMinutes.value = 300;
-                  Get.back();
-                  _isDialogOpen = false;
+                  _addFreeMinutes();
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.grey, // Make background transparent
@@ -746,14 +811,14 @@ class ChatController extends GetxController with WidgetsBindingObserver {
                   elevation: 0, // Remove elevation to avoid double shadow
                 ),
                 child: const Text(
-                  'Get 15 mins free',
+                  'Get 5 mins free',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
-              SizedBox(height: 16,),
+              const SizedBox(height: 16,),
             ],
           ),
         ),
@@ -763,6 +828,109 @@ class ChatController extends GetxController with WidgetsBindingObserver {
       _isDialogOpen = false;
     });
   }
+
+
+// open in show counter method ib image upload
+//   void _showNoCounterDialog() {
+//     _isDialogOpen = true;
+//     Get.dialog(
+//       AlertDialog(
+//         content: SizedBox(
+//           height: 400,
+//           child: Column(
+//             mainAxisSize: MainAxisSize.min,
+//             children: [
+//               const SizedBox(height: 16,),
+//               CustomImageView(
+//                 width: 100,
+//                 imagePath: ImageConstant.imgLogo,
+//               ),
+//               const SizedBox(height: 25,),
+//               const Text(
+//                 'oops... you do you have counter',
+//                 style: TextStyle(fontSize: 16),
+//               ),
+//               const SizedBox(height: 25,),
+//               Row(
+//                 mainAxisAlignment: MainAxisAlignment.center,
+//                 crossAxisAlignment: CrossAxisAlignment.center,
+//                 children: [
+//                   CustomImageView(
+//                     width: 40,
+//                     imagePath: ImageConstant.imMicrop,
+//                   ),
+//                   const SizedBox(width: 16,),
+//                   CustomImageView(
+//                     width: 40,
+//                     imagePath: ImageConstant.imClose,
+//                   ),
+//                   const SizedBox(width: 16,),
+//                   CustomImageView(
+//                     width: 40,
+//                     imagePath: ImageConstant.imMicrop,
+//                   ),
+//                 ],
+//               ),
+//               const SizedBox(height: 16,),
+//               ElevatedButton(
+//                 onPressed:() {
+//                   // Close the dialog first
+//                   Get.back();
+//                   _isDialogOpen = false;
+//
+//                   // Navigate to the add minutes screen (payment gateway)
+//                 },
+//                 style: ElevatedButton.styleFrom(
+//                   backgroundColor: Colors.black, // Make background transparent
+//                   foregroundColor: Colors.white,
+//                   shadowColor: Colors.transparent, // Remove default shadow
+//                   shape: RoundedRectangleBorder(
+//                     borderRadius: BorderRadius.circular(12),
+//                   ),
+//                   elevation: 0, // Remove elevation to avoid double shadow
+//                 ),
+//                 child: const Text(
+//                   'Buy counter',
+//                   style: TextStyle(
+//                     fontSize: 16,
+//                     fontWeight: FontWeight.w600,
+//                   ),
+//                 ),
+//               ),
+//               const SizedBox(height: 10,),
+//               const Text("Our" ,style: TextStyle(color: Colors.black,fontSize: 16),),
+//               const SizedBox(height: 10,),
+//               ElevatedButton(
+//                 onPressed:() {
+//                   // add free counter
+//                 },
+//                 style: ElevatedButton.styleFrom(
+//                   backgroundColor: Colors.grey, // Make background transparent
+//                   foregroundColor: Colors.white,
+//                   shadowColor: Colors.transparent, // Remove default shadow
+//                   shape: RoundedRectangleBorder(
+//                     borderRadius: BorderRadius.circular(12),
+//                   ),
+//                   elevation: 0, // Remove elevation to avoid double shadow
+//                 ),
+//                 child: const Text(
+//                   'Get 5 free counter',
+//                   style: TextStyle(
+//                     fontSize: 16,
+//                     fontWeight: FontWeight.w600,
+//                   ),
+//                 ),
+//               ),
+//               const SizedBox(height: 16,),
+//             ],
+//           ),
+//         ),
+//       ),
+//       barrierDismissible: false,
+//     ).then((_) {
+//       _isDialogOpen = false;
+//     });
+//   }
 
 
   Future<void> _forceStopListening() async {
@@ -779,6 +947,9 @@ class ChatController extends GetxController with WidgetsBindingObserver {
         recognizedText.value = '';
 
       }
+      
+      // Save timer data when force stopping
+      _saveTimerData();
     } catch (e) {
       printDataLog(key: "Force Stop Error", value: e.toString());
     }
@@ -973,6 +1144,7 @@ class ChatController extends GetxController with WidgetsBindingObserver {
   }
 
   // ACTION METHODS
+  @override
   void refresh() {
     messages.clear();
     //_loadWelcomeMessage();
@@ -985,6 +1157,10 @@ class ChatController extends GetxController with WidgetsBindingObserver {
 
   void moveTOAddMinutes(){
     _drawerCustomController.selectedIndex.value = 2;
+  }
+
+  void showNoMinutesDialog() {
+    _showNoMinutesDialog();
   }
 
   /// Enhanced copy conversation method
@@ -1050,6 +1226,9 @@ class ChatController extends GetxController with WidgetsBindingObserver {
       _cumulativeUsageTimer?.cancel();
       _speechToText.stop();
       _flutterTts.stop();
+      
+      // Save timer data when closing controller
+      _saveTimerData();
     } catch (e) {
       printDataLog(key: "OnClose Error", value: e.toString());
     }
@@ -1059,13 +1238,86 @@ class ChatController extends GetxController with WidgetsBindingObserver {
 
   void loadUserdata() async {
     var userID  = await prefs.getString(uuid);
-    authService.getUser(userID!).then((userData) {
-      totalMinutes.value = userData!.remainingMinutes;
-      remainingMinutes.value = userData!.remainingMinutes;
-      usedTime.value = formatTime(remainingMinutes.value);
-    },);
+    
+    // First, try to get time from the new API
+    try {
+      final timeData = await _apiController.getTotalTime(userId: int.parse(userID!));
+      if (timeData != null && timeData['status'] == true) {
+        // Parse the time string "HH:MM:SS" to get remaining minutes
+        // The API returns remaining time in HH:MM:SS format
+        final timeString = timeData['data']['total_time'] ?? '00:00:00';
+        final timeParts = timeString.split(':');
+        int hours = int.tryParse(timeParts[0]) ?? 0;
+        int minutes = int.tryParse(timeParts[1]) ?? 0;
+        int seconds = int.tryParse(timeParts[2]) ?? 0;
+        
+        // Convert to total remaining minutes
+        final remainingTimeInMinutes = hours * 60 + minutes;
+        
+        // Update remaining minutes from API
+        remainingMinutes.value = remainingTimeInMinutes;
+        
+        // Store the original time string from API for display purposes
+        remainingTimeFromApi.value = timeString;
+        
+        // Calculate used time based on remaining vs total
+        // If we have previous total minutes, we can calculate used time
+        final previousTotal = totalMinutes.value;
+        if (previousTotal > 0 && remainingTimeInMinutes <= previousTotal) {
+          // Calculate used minutes
+          final usedMinutes = previousTotal - remainingTimeInMinutes;
+          usedTime.value = formatTime(usedMinutes * 60); // Convert minutes to seconds format for display
+        } else {
+          // If we don't have previous total, use remaining time as total for now
+          totalMinutes.value = remainingTimeInMinutes;
+          usedTime.value = '00:00'; // No time used yet
+        }
+        
+        print("Updated timer data from API - totalMinutes: ${totalMinutes.value}, remainingMinutes: ${remainingMinutes.value}, remainingTimeFromApi: ${remainingTimeFromApi.value}, usedTime: ${usedTime.value}");
+      } else {
+        // Fallback to Firebase if API fails
+        _loadFromFirebase(userID);
+      }
+    } catch (e) {
+      print("Error fetching time from API: $e");
+      // Fallback to Firebase if API fails
+      _loadFromFirebase(userID!);
+    }
+    
+    // Save updated timer data after loading user data
+    _saveTimerData();
   }
-
+  
+  /// Fallback method to load data from Firebase
+  void _loadFromFirebase(String userID) async {
+    authService.getUser(userID).then((userData) {
+      // Update timer values from Firebase
+      final firebaseRemainingMinutes = userData!.remainingMinutes;
+      
+      // Update remaining minutes from Firebase
+      remainingMinutes.value = firebaseRemainingMinutes;
+      
+      // Convert remaining minutes to HH:MM:SS format for display consistency
+      final hours = firebaseRemainingMinutes ~/ 60;
+      final minutes = firebaseRemainingMinutes % 60;
+      remainingTimeFromApi.value = '${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:00';
+      
+      // Calculate used time based on remaining vs total
+      // If we have previous total minutes, we can calculate used time
+      final previousTotal = totalMinutes.value;
+      if (previousTotal > 0 && firebaseRemainingMinutes <= previousTotal) {
+        // Calculate used minutes
+        final usedMinutes = previousTotal - firebaseRemainingMinutes;
+        usedTime.value = formatTime(usedMinutes * 60); // Convert minutes to seconds format for display
+      } else {
+        // If we don't have previous total, use remaining time as total for now
+        totalMinutes.value = firebaseRemainingMinutes;
+        usedTime.value = '00:00'; // No time used yet
+      }
+      
+      print("Updated timer data from Firebase - totalMinutes: ${totalMinutes.value}, remainingMinutes: ${remainingMinutes.value}, remainingTimeFromApi: ${remainingTimeFromApi.value}, usedTime: ${usedTime.value}");
+    });
+  }
 
   /// Share conversation to social media apps
   Future<void> shareConversation() async {
@@ -1486,4 +1738,83 @@ class ChatController extends GetxController with WidgetsBindingObserver {
     await _shareText(buffer.toString(), 'TalkUp Voice Session Summary');
   }
 
+  /// Load timer data from local storage
+  /// Returns true if local data was found and loaded, false otherwise
+  Future<bool> _loadTimerData() async {
+    try {
+      // Load saved timer values from shared preferences
+      final prefs = await SharedPreferences.getInstance();
+      
+      bool hasLocalData = false;
+      
+      // Load used time (string format)
+      final savedUsedTime = prefs.getString(PREF_USED_TIME);
+      if (savedUsedTime != null) {
+        usedTime.value = savedUsedTime;
+        print("Loaded usedTime from local storage: $savedUsedTime");
+        hasLocalData = true;
+      }
+      
+      // Load cumulative seconds (int)
+      final savedCumulativeSeconds = prefs.getInt(PREF_CUMULATIVE_SECONDS);
+      if (savedCumulativeSeconds != null) {
+        _cumulativeUsedSeconds = savedCumulativeSeconds;
+        print("Loaded _cumulativeUsedSeconds from local storage: $_cumulativeUsedSeconds");
+        hasLocalData = true;
+      }
+      
+      // Load total minutes (int)
+      final savedTotalMinutes = prefs.getInt(PREF_TOTAL_MINUTES);
+      if (savedTotalMinutes != null) {
+        totalMinutes.value = savedTotalMinutes;
+        print("Loaded totalMinutes from local storage: $savedTotalMinutes");
+        hasLocalData = true;
+      }
+      
+      // Load remaining minutes (int)
+      final savedRemainingMinutes = prefs.getInt(PREF_REMAINING_MINUTES);
+      if (savedRemainingMinutes != null) {
+        remainingMinutes.value = savedRemainingMinutes;
+        print("Loaded remainingMinutes from local storage: $savedRemainingMinutes");
+        hasLocalData = true;
+      }
+      
+      print("Loaded timer data from local storage - usedTime: ${usedTime.value}, remainingMinutes: ${remainingMinutes.value}, hasLocalData: $hasLocalData");
+      return hasLocalData;
+    } catch (e) {
+      printDataLog(key: "Load Timer Data Error", value: e.toString());
+      return false;
+    }
+  }
+  /// Save timer data to local storage
+  Future<void> _saveTimerData() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      
+      // Save all timer-related values
+      await prefs.setString(PREF_USED_TIME, usedTime.value);
+      await prefs.setInt(PREF_CUMULATIVE_SECONDS, _cumulativeUsedSeconds);
+      await prefs.setInt(PREF_TOTAL_MINUTES, totalMinutes.value);
+      await prefs.setInt(PREF_REMAINING_MINUTES, remainingMinutes.value);
+      
+      print("Saved timer data to local storage - usedTime: ${usedTime.value}, remainingMinutes: ${remainingMinutes.value}");
+    } catch (e) {
+      printDataLog(key: "Save Timer Data Error", value: e.toString());
+    }
+  }
+  /// Clear timer data from local storage
+  Future<void> clearTimerData() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      
+      await prefs.remove(PREF_USED_TIME);
+      await prefs.remove(PREF_CUMULATIVE_SECONDS);
+      await prefs.remove(PREF_TOTAL_MINUTES);
+      await prefs.remove(PREF_REMAINING_MINUTES);
+      
+      print("Cleared timer data from local storage");
+    } catch (e) {
+      printDataLog(key: "Clear Timer Data Error", value: e.toString());
+    }
+  }
 }

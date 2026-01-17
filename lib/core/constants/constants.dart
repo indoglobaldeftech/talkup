@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 
 const String appName = 'talkup';
 const String userData = 'user_data';

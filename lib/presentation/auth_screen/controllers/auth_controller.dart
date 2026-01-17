@@ -1,10 +1,6 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:country_picker/country_picker.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:talkup/app_export.dart';
 import '../services/firebase_auth_service.dart';
-import '../services/firestore_service.dart';
 
 class AuthController extends GetxController {
 

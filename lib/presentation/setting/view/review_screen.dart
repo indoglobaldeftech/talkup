@@ -1,14 +1,12 @@
-import 'package:flutter/material.dart';
-import 'package:get/get_state_manager/src/simple/get_view.dart';
 import '../../../app_export.dart';
-import '../../../core/constants/image_constant.dart';
-import '../../../widgets/custom_image_view.dart';
 import '../controllers/voice_setting_controller.dart';
 
 class FeedbackScreen extends GetWidget<VoiceSettingController> {
   final int _rating = 3;
   final TextEditingController _controller = TextEditingController();
   final int _maxLength = 300;
+
+  FeedbackScreen({super.key});
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -91,7 +89,7 @@ class FeedbackScreen extends GetWidget<VoiceSettingController> {
                 child: Padding(
                   padding: const EdgeInsets.only(top: 6.0),
                   child: Text(
-                    "${_controller.text.length}/${_maxLength}",
+                    "${_controller.text.length}/$_maxLength",
                     style: const TextStyle(color: Colors.grey, fontSize: 17),
                   ),
                 ),

@@ -1,5 +1,4 @@
 import '../../../app_export.dart';
-import 'package:get/get.dart';
 class AcademyController extends GetxController {
   // Reactive selected values
   RxString baseLanguage = "English".obs;

@@ -1,5 +1,4 @@
 // lib/models/chat_message.dart
-import 'dart:ui';
 import '../../../app_export.dart';
 
 class ChatMessage {
@@ -14,6 +13,7 @@ class ChatMessage {
   final double? translationConfidence;      // Translation confidence score (0.0-1.0)
   final String? translationMethod;          // Translation method (Google Cloud, etc.)
   final String? translationError;           // Translation error message if any
+  final int? recordingDuration;             // Recording duration in seconds
   final Map<String, dynamic>? metadata;     // Additional metadata
   final DateTime createdAt;                 // Creation timestamp
   final MessageType messageType;            // Message type enum
@@ -31,6 +31,7 @@ class ChatMessage {
     this.translationConfidence,
     this.translationMethod,
     this.translationError,
+    this.recordingDuration,
     this.metadata,
     DateTime? createdAt,
     this.messageType = MessageType.text,
@@ -51,6 +52,7 @@ class ChatMessage {
     double? translationConfidence,
     String? translationMethod,
     String? translationError,
+    int? recordingDuration,
     Map<String, dynamic>? metadata,
     DateTime? createdAt,
     MessageType? messageType,
@@ -68,6 +70,7 @@ class ChatMessage {
       translationConfidence: translationConfidence ?? this.translationConfidence,
       translationMethod: translationMethod ?? this.translationMethod,
       translationError: translationError ?? this.translationError,
+      recordingDuration: recordingDuration ?? this.recordingDuration,
       metadata: metadata ?? this.metadata,
       createdAt: createdAt ?? this.createdAt,
       messageType: messageType ?? this.messageType,
@@ -89,6 +92,7 @@ class ChatMessage {
       'translationConfidence': translationConfidence,
       'translationMethod': translationMethod,
       'translationError': translationError,
+      'recordingDuration': recordingDuration,
       'metadata': metadata,
       'createdAt': createdAt.toIso8601String(),
       'messageType': messageType.name,
@@ -110,6 +114,7 @@ class ChatMessage {
       translationConfidence: json['translationConfidence']?.toDouble(),
       translationMethod: json['translationMethod'],
       translationError: json['translationError'],
+      recordingDuration: json['recordingDuration'] as int?,
       metadata: json['metadata'] != null
           ? Map<String, dynamic>.from(json['metadata'])
           : null,
@@ -167,6 +172,7 @@ class ChatMessage {
     required String recognizedText,
     required String language,
     required bool isSender,
+    required int recordingDuration,
     double? speechConfidence,
   }) {
     return ChatMessage(
@@ -174,6 +180,7 @@ class ChatMessage {
       timestamp: _getCurrentTimestamp(),
       language: language,
       isSender: isSender,
+      recordingDuration: recordingDuration,
       messageType: MessageType.voice,
       metadata: {
         'speechConfidence': speechConfidence,

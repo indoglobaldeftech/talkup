@@ -1,9 +1,6 @@
-import 'dart:ui';
 
-import 'package:get/get.dart';
 import 'package:talkup/app_export.dart';
 
-import '../../../routes/app_routes.dart';
 
 class OnboardingController extends GetxController {
   // Observable variables

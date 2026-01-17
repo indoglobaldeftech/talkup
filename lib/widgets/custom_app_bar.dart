@@ -2,7 +2,7 @@ import '../app_export.dart';
 // ignore: must_be_immutable
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   const CustomAppBar({
-    Key? key,
+    super.key,
     this.height,
     this.styleType,
     this.leadingWidth,
@@ -10,7 +10,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.title,
     this.centerTitle,
     this.actions,
-  }):super(key: key,);
+  });
   final double? height;
   final Style? styleType;
   final double? leadingWidth;

@@ -9,7 +9,7 @@ abstract class NetworkInfoI {
 class NetworkInfo implements NetworkInfoI {
   Connectivity connectivity;
   NetworkInfo(this.connectivity) {
-    connectivity = this.connectivity;
+    connectivity = connectivity;
   }
   @override
   Future<bool> isConnected() async {

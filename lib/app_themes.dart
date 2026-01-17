@@ -16,7 +16,7 @@ class CustomTheme {
     fontFamily: lightThemeFont,
     switchTheme: SwitchThemeData(
       thumbColor:
-      MaterialStateProperty.resolveWith<Color>((states) => lightThemeColor),
+      WidgetStateProperty.resolveWith<Color>((states) => lightThemeColor),
     ),
 
   );
@@ -32,7 +32,7 @@ class CustomTheme {
     fontFamily: darkThemeFont,
     switchTheme: SwitchThemeData(
       trackColor:
-      MaterialStateProperty.resolveWith<Color>((states) => darkThemeColor),
+      WidgetStateProperty.resolveWith<Color>((states) => darkThemeColor),
     ),
     appBarTheme: AppBarTheme(
       centerTitle: true,

@@ -16,7 +16,7 @@ class CustomBackPress extends StatelessWidget{
           height: 20,
           imagePath: ImageConstant.imgBackPress,
           alignment: Alignment.centerLeft,
-          color: icon ?? null,
+          color: icon,
         ),
       ),
     );
@@ -40,7 +40,7 @@ class CustomBackPressName extends StatelessWidget{
               height: 20,
               imagePath: ImageConstant.imgBackPress,
               alignment: Alignment.centerLeft,
-              color: icon ?? null,
+              color: icon,
             ),
           ),
         ),

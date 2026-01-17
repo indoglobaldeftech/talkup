@@ -7,7 +7,7 @@ import '../../../widgets/custom_image_view.dart';
 import '../controllers/onboarding_controller.dart';
 
 class OnboardingScreen extends GetWidget<OnboardingController> {
-  const OnboardingScreen({Key? key}) : super(key: key);
+  const OnboardingScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

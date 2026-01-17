@@ -6,7 +6,7 @@ import '../controllers/intro_controller.dart';
 import '../../../widgets/custom_image_view.dart';
 
 class IntroScreenAnimated extends GetWidget<IntroController> {
-  const IntroScreenAnimated({Key? key}) : super(key: key);
+  const IntroScreenAnimated({super.key});
   @override
   Widget build(BuildContext context) {
     return Scaffold(

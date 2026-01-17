@@ -1,11 +1,10 @@
-import 'package:get/get.dart';
 import 'package:pinput/pinput.dart';
 import '../../../app_export.dart';
 import '../../../widgets/custom_image_view.dart';
 import '../controllers/otp_controller.dart';
 
 class OtpScreen extends GetWidget<OtpController> {
-  const OtpScreen({Key? key}) : super(key: key);
+  const OtpScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

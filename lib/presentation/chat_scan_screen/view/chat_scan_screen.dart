@@ -4,7 +4,8 @@ import '../../../widgets/chat_bubble.dart';
 import '../controllers/chat_scan_controller.dart';
 
 class ChatScanScreen extends GetWidget<ChatScanController> {
-  const ChatScanScreen({Key? key}) : super(key: key);
+  const ChatScanScreen({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -16,6 +17,7 @@ class ChatScanScreen extends GetWidget<ChatScanController> {
       ],
     );
   }
+
   Widget _buildUsageHeader() {
     return Container(
       height: 45,
@@ -25,20 +27,53 @@ class ChatScanScreen extends GetWidget<ChatScanController> {
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
           // Action icons
-          const SizedBox(width: 10,),
-           Row(
+          const SizedBox(width: 10),
+          Row(
             children: [
               CustomImageView(
                 width: 25,
                 height: 25,
                 imagePath: ImageConstant.imScanner,
               ),
-              SizedBox(width: 10,),
-              Text("45"),
-              Icon(Icons.add)
+              const SizedBox(
+                width: 10,
+              ),
+              Obx(() => Text(
+                controller.formattedRemainingTime,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              )),
+              // const Icon(Icons.add)
+              const SizedBox(width: 12),
+              Obx(() {
+                bool isCounterZero = controller.remainingMinutes.value <= 0;
+                return GestureDetector(
+                  onTap: isCounterZero ? () {
+                    controller.showNoCounterDialog();
+                  } : null, // Disable tap when counter > 0
+                  child: Container(
+                    padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: isCounterZero ? const Color(0xFF01B0F1) : const Color(0xFFC5D9F2),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Text(
+                      '+ Add counter',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                );
+              }),
             ],
           ),
-          Spacer(),
+          const Spacer(),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -131,7 +166,9 @@ class ChatScanScreen extends GetWidget<ChatScanController> {
       ),
     );
   }
-  Widget _buildActionIcon(String imagePath, VoidCallback onTap, {double height = 24}) {
+
+  Widget _buildActionIcon(String imagePath, VoidCallback onTap,
+      {double height = 24}) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -158,7 +195,8 @@ class ChatScanScreen extends GetWidget<ChatScanController> {
           padding: const EdgeInsets.symmetric(horizontal: 8),
           itemCount: controller.messages.length,
           itemBuilder: (context, index) {
-            final message = controller.messages[controller.messages.length - 1 - index];
+            final message =
+            controller.messages[controller.messages.length - 1 - index];
             return ChatBubble(
               message: message.text,
               timestamp: message.timestamp,
@@ -184,8 +222,16 @@ class ChatScanScreen extends GetWidget<ChatScanController> {
             children: [
               // Left Scanner (Camera)
               Obx(() => GestureDetector(
-                onTap: controller.isProcessingImage.value
-                    ? null
+                onTap: controller.isProcessingImage.value ||
+                        controller.formattedRemainingTime.isEmpty ||
+                        int.tryParse(controller.formattedRemainingTime) == 0
+                    ? () {
+                        if (!controller.isProcessingImage.value &&
+                            (controller.formattedRemainingTime.isEmpty ||
+                                int.tryParse(controller.formattedRemainingTime) == 0)) {
+                          controller.showNoCounterDialog();
+                        }
+                      }
                     : () => controller.showImagePickerBottomSheet(),
                 child: Container(
                   width: 60,
@@ -195,14 +241,23 @@ class ChatScanScreen extends GetWidget<ChatScanController> {
                   decoration: BoxDecoration(
                     color: controller.isProcessingImage.value
                         ? Colors.grey.shade300
-                        : const Color(0xffd4e4ff),
+                        : (controller.formattedRemainingTime.isEmpty ||
+                                int.tryParse(controller.formattedRemainingTime) == 0)
+                            ? Colors.grey.shade300
+                            : const Color(0xffd4e4ff),
                     shape: BoxShape.circle,
                   ),
                   child: controller.isProcessingImage.value
                       ? const CircularProgressIndicator(strokeWidth: 2)
-                      : CustomImageView(
-                    imagePath: ImageConstant.imScanner,
-                  ),
+                      : (controller.formattedRemainingTime.isEmpty ||
+                              int.tryParse(controller.formattedRemainingTime) == 0)
+                          ? CustomImageView(
+                      imagePath: ImageConstant.imScanner,
+                      color: Colors.grey.shade500,
+                    )
+                          : CustomImageView(
+                      imagePath: ImageConstant.imScanner,
+                    ),
                 ),
               )),
 
@@ -231,8 +286,16 @@ class ChatScanScreen extends GetWidget<ChatScanController> {
 
               // Right Scanner (Gallery)
               Obx(() => GestureDetector(
-                onTap: controller.isProcessingImage.value
-                    ? null
+                onTap: controller.isProcessingImage.value ||
+                        controller.formattedRemainingTime.isEmpty ||
+                        int.tryParse(controller.formattedRemainingTime) == 0
+                    ? () {
+                        if (!controller.isProcessingImage.value &&
+                            (controller.formattedRemainingTime.isEmpty ||
+                                int.tryParse(controller.formattedRemainingTime) == 0)) {
+                          controller.showNoCounterDialog();
+                        }
+                      }
                     : () => controller.showImagePickerBottomSheet(),
                 child: Container(
                   width: 60,
@@ -242,15 +305,25 @@ class ChatScanScreen extends GetWidget<ChatScanController> {
                   decoration: BoxDecoration(
                     color: controller.isProcessingImage.value
                         ? Colors.grey.shade300
-                        : Colors.red.shade400,
+                        : (controller.formattedRemainingTime.isEmpty ||
+                                int.tryParse(controller.formattedRemainingTime) == 0)
+                            ? Colors.grey.shade300
+                            : Colors.red.shade400,
                     shape: BoxShape.circle,
                   ),
                   child: controller.isProcessingImage.value
-                      ? const CircularProgressIndicator(strokeWidth: 2, color: Colors.white)
-                      : CustomImageView(
-                    imagePath: ImageConstant.imScanner,
-                    color: Colors.white,
-                  ),
+                      ? const CircularProgressIndicator(
+                      strokeWidth: 2, color: Colors.white)
+                      : (controller.formattedRemainingTime.isEmpty ||
+                              int.tryParse(controller.formattedRemainingTime) == 0)
+                          ? CustomImageView(
+                      imagePath: ImageConstant.imScanner,
+                      color: Colors.grey.shade500,
+                    )
+                          : CustomImageView(
+                      imagePath: ImageConstant.imScanner,
+                      color: Colors.white,
+                    ),
                 ),
               )),
             ],
@@ -261,7 +334,8 @@ class ChatScanScreen extends GetWidget<ChatScanController> {
           // Processing Status
           Obx(() => controller.isTranslating.value
               ? Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding:
+            const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
               color: Colors.blue.shade50,
               borderRadius: BorderRadius.circular(20),
@@ -308,7 +382,8 @@ class ChatScanScreen extends GetWidget<ChatScanController> {
                   child: GestureDetector(
                     onTap: () => controller.selectSourceLanguage(),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 12),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(12),
@@ -328,7 +403,8 @@ class ChatScanScreen extends GetWidget<ChatScanController> {
                             height: 32,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              border: Border.all(color: Colors.blue.shade200, width: 2),
+                              border: Border.all(
+                                  color: Colors.blue.shade200, width: 2),
                             ),
                             child: Center(
                               child: Text(
@@ -396,7 +472,8 @@ class ChatScanScreen extends GetWidget<ChatScanController> {
                         duration: const Duration(seconds: 1),
                         backgroundColor: Colors.blue.withOpacity(0.8),
                         colorText: Colors.white,
-                        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        margin: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 8),
                       );
                     },
                     child: Container(
@@ -426,7 +503,8 @@ class ChatScanScreen extends GetWidget<ChatScanController> {
                   child: GestureDetector(
                     onTap: () => controller.selectTargetLanguage(),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 12),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(12),
@@ -476,7 +554,8 @@ class ChatScanScreen extends GetWidget<ChatScanController> {
                             height: 32,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              border: Border.all(color: Colors.green.shade200, width: 2),
+                              border: Border.all(
+                                  color: Colors.green.shade200, width: 2),
                             ),
                             child: Center(
                               child: Text(
@@ -493,7 +572,6 @@ class ChatScanScreen extends GetWidget<ChatScanController> {
               ],
             ),
           ),
-
         ],
       ),
     );
@@ -512,8 +590,16 @@ class ChatScanScreen extends GetWidget<ChatScanController> {
             children: [
               // Left Scanner (Camera)
               Obx(() => GestureDetector(
-                onTap: controller.isProcessingImage.value
-                    ? null
+                onTap: controller.isProcessingImage.value ||
+                        controller.formattedRemainingTime.isEmpty ||
+                        int.tryParse(controller.formattedRemainingTime) == 0
+                    ? () {
+                        if (!controller.isProcessingImage.value &&
+                            (controller.formattedRemainingTime.isEmpty ||
+                                int.tryParse(controller.formattedRemainingTime) == 0)) {
+                          controller.showNoCounterDialog();
+                        }
+                      }
                     : () => controller.showImagePickerBottomSheet(),
                 child: Container(
                   width: 60,
@@ -523,25 +609,35 @@ class ChatScanScreen extends GetWidget<ChatScanController> {
                   decoration: BoxDecoration(
                     color: controller.isProcessingImage.value
                         ? Colors.grey.shade300
-                        : const Color(0xffd4e4ff),
+                        : (controller.formattedRemainingTime.isEmpty ||
+                                int.tryParse(controller.formattedRemainingTime) == 0)
+                            ? Colors.grey.shade300
+                            : const Color(0xffd4e4ff),
                     shape: BoxShape.circle,
                   ),
                   child: controller.isProcessingImage.value
                       ? const CircularProgressIndicator(strokeWidth: 2)
-                      : CustomImageView(
-                    imagePath: ImageConstant.imScanner,
-                  ),
+                      : (controller.formattedRemainingTime.isEmpty ||
+                              int.tryParse(controller.formattedRemainingTime) == 0)
+                          ? CustomImageView(
+                      imagePath: ImageConstant.imScanner,
+                      color: Colors.grey.shade500,
+                    )
+                          : CustomImageView(
+                      imagePath: ImageConstant.imScanner,
+                    ),
                 ),
               )),
               // Timer Display
-              const SizedBox(width: 40,),
+              const SizedBox(
+                width: 40,
+              ),
               const Spacer(),
               const Icon(Icons.arrow_forward),
               const Spacer(),
               // Right Scanner (Gallery)
-              Container(
+              SizedBox(
                 width: 150,
-                
                 child: Row(
                   children: [
                     // Source Language
@@ -549,11 +645,12 @@ class ChatScanScreen extends GetWidget<ChatScanController> {
                       child: GestureDetector(
                         onTap: () => controller.selectSourceLanguage(),
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 12),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
-                              Obx(() => Container(
+                              Obx(() => SizedBox(
                                 width: 40,
                                 height: 40,
                                 child: Center(
@@ -589,7 +686,8 @@ class ChatScanScreen extends GetWidget<ChatScanController> {
           // Processing Status
           Obx(() => controller.isTranslating.value
               ? Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding:
+            const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
               color: Colors.blue.shade50,
               borderRadius: BorderRadius.circular(20),
@@ -622,8 +720,6 @@ class ChatScanScreen extends GetWidget<ChatScanController> {
           const SizedBox(height: 16),
 
           // Language Selection with Enhanced UI
-
-
         ],
       ),
     );

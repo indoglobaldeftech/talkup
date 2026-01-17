@@ -59,6 +59,7 @@ dependencies:
   firebase_core: ^4.0.0
   firebase_auth:
   cloud_firestore:
+  firebase_storage:
   flutter_local_notifications:
   dio:
   flutter_downloader:
@@ -69,7 +70,7 @@ dependencies:
   geolocator:
   geocoding:
   google_maps_flutter:
-  razorpay_flutter:
+  flutter_cashfree_pg_sdk: ^2.2.9+47
   flutter_inappwebview:
   url_launcher:
   path_provider:
@@ -82,6 +83,7 @@ dependencies:
   translator:
   google_mlkit_text_recognition:
   share_plus:
+  device_info_plus:
 
 dev_dependencies:
   flutter_test:

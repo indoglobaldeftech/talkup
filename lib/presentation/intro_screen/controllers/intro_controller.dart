@@ -1,4 +1,3 @@
-import 'package:get/get.dart';
 
 import '../../../app_export.dart';
 import '../model/intro_model.dart';

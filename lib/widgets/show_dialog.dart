@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:lottie/lottie.dart';
 import '../app_export.dart';
 import '../core/utils/text_style.dart';
-import 'custom_button.dart';
 
 showLoader(context) {
   showDialog(
@@ -255,7 +254,7 @@ Future<void>  errorDialog(BuildContext context, {required String title, Function
                   onTap: () {
                     Get.back();
                     if(onTap != null){
-                      onTap!.call();
+                      onTap.call();
                     }
                   },
                   child: Container(
@@ -319,7 +318,7 @@ Future<void>  confirmationDialog(BuildContext context, {required String title,  
                     onTap: () {
                       Get.back();
                       if(onNoTap != null){
-                        onNoTap!.call();
+                        onNoTap.call();
                       }
                     },
                     child: Container(
@@ -338,7 +337,7 @@ Future<void>  confirmationDialog(BuildContext context, {required String title,  
                     onTap: () {
                       Get.back();
                       if(onOkTap != null){
-                        onOkTap!.call();
+                        onOkTap.call();
                       }
                     },
                     child: Container(

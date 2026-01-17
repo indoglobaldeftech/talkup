@@ -5,7 +5,7 @@ import '../../../widgets/custom_text_form_field.dart';
 import '../controllers/auth_controller.dart';
 
 class LoginScreen extends GetWidget<AuthController> {
-  const LoginScreen({Key? key}) : super(key: key);
+  const LoginScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -131,7 +131,7 @@ class LoginScreen extends GetWidget<AuthController> {
                               ),
                             )),
                           ),
-                          SizedBox(height: 10,),
+                          const SizedBox(height: 10,),
                           Text(
                             'We will send an SMS with a one-time code. Carrier rates may apply.',
                             textAlign: TextAlign.center,
@@ -252,9 +252,9 @@ class LoginScreen extends GetWidget<AuthController> {
                 Flexible(
                   child: ListView.builder(
                     shrinkWrap: true,
-                    itemCount: countries?.length ?? 0,
+                    itemCount: countries.length ?? 0,
                     itemBuilder: (context, index) {
-                      final country = countries![index];
+                      final country = countries[index];
                       return ListTile(
                         leading: CircleAvatar(
                           backgroundColor: Colors.blue.shade50,

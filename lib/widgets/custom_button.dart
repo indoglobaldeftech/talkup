@@ -58,14 +58,13 @@ class RoundedButtonButton extends StatelessWidget {
   final double? width;
 
   const RoundedButtonButton(
-      {Key? key,
+      {super.key,
       this.txt,
       this.color,
       this.textColor,
       this.borderColor,
       @required this.height,
-      @required this.width})
-      : super(key: key);
+      @required this.width});
 
   @override
   Widget build(BuildContext context) {

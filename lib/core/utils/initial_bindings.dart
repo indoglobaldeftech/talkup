@@ -5,7 +5,6 @@ class InitialBindings extends Bindings {
   @override
   void dependencies() {
     Get.put(PrefUtils());
-    Get.put(ApiController());
     Connectivity connectivity = Connectivity();
     Get.put(NetworkInfo(connectivity));
     Get.put(ConnectionStatus);
